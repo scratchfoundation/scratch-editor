@@ -1,6 +1,6 @@
 {
   "name": "@scratch/task-herder",
-  "version": "15.3.0",
+  "version": "15.4.0",
   "description": "An asynchronous task runner with configurable rate limiting / throttling and concurrency control.",
   "keywords": [
     "rate limit",
