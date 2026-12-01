@@ -63,6 +63,25 @@ export class CheckableContinuousFlyout extends ContinuousFlyout {
     return 250
   }
 
+  protected override layout_(contents: Blockly.FlyoutItem[]) {
+    super.layout_(contents)
+
+    if (this.RTL) {
+      // reflowInternal_ right-aligns blocks and leaves room for checkboxes.
+      return
+    }
+
+    // The parent implementation left-aligns every item. Indent blocks that
+    // have a checkbox so that the checkbox, which sits to the left of its
+    // block, lines up with the other items.
+    for (const item of contents) {
+      const element = item.getElement()
+      if (element instanceof Blockly.BlockSvg && (element as ReflowElement).checkboxInFlyout) {
+        element.moveBy(CheckboxBubble.CHECKBOX_SIZE + CheckboxBubble.CHECKBOX_MARGIN, 0)
+      }
+    }
+  }
+
   protected reflowInternal_() {
     super.reflowInternal_()
 

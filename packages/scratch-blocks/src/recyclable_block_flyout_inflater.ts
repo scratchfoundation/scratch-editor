@@ -4,33 +4,12 @@
  */
 import { RecyclableBlockFlyoutInflater as BlocklyRecyclableBlockFlyoutInflater } from '@blockly/continuous-toolbox'
 import * as Blockly from 'blockly/core'
-import { CheckboxBubble } from './checkbox_bubble'
 import { UniqueIdBlockDragStrategy } from './unique_id_block_drag_strategy'
 
 /**
  * A block inflater that caches and reuses blocks to improve performance.
  */
 export class RecyclableBlockFlyoutInflater extends BlocklyRecyclableBlockFlyoutInflater {
-  /**
-   * Creates a block on the flyout workspace from the given block definition.
-   * @param state A JSON representation of a block to load.
-   * @param flyout The flyout on which the block will be inflated.
-   * @returns The newly created block.
-   */
-  load(state: object, flyout: Blockly.IFlyout): Blockly.FlyoutItem {
-    const flyoutItem = super.load(state, flyout)
-    const block = flyoutItem.getElement()
-    const flyoutWorkspace = flyout.getWorkspace()
-    if (block instanceof Blockly.BlockSvg && 'checkboxInFlyout' in block && block.checkboxInFlyout === true) {
-      block.moveBy(
-        (flyoutWorkspace.RTL ? -1 : 1) * (CheckboxBubble.CHECKBOX_SIZE + CheckboxBubble.CHECKBOX_MARGIN),
-        0,
-      )
-    }
-
-    return flyoutItem
-  }
-
   override createBlock(
     blockDefinition: Blockly.utils.toolbox.BlockInfo,
     workspace: Blockly.WorkspaceSvg,
