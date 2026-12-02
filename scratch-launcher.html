@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scratch Launcher</title>
+<style>
+:root{--bg:#14161c;--fg:#eef0f4;--mut:#8b93a3;--accent:#ffab19}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{text-align:center;padding:24px;max-width:520px}
+button{font:600 17px system-ui;padding:14px 28px;border:0;border-radius:10px;background:var(--accent);color:#1a1200;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#st{margin-top:14px;color:var(--mut);font-size:14px;min-height:1.5em}
+small{display:block;margin-top:18px;color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <button id="go">Open Scratch</button>
+  <p id="st">Needs internet the first time. It then saves the editor in this browser, so later opens are quick and work offline.</p>
+  <small><a href="#" id="forget" style="color:inherit">Forget saved files</a></small>
+  <small>Unofficial copy of the open-source Scratch editor. Not affiliated with or endorsed by the Scratch Team or MIT.</small>
+</main>
+<script>
+// ---- Settings (this is the only part you edit when pasting into CodePen etc.) ----
+// Folder that holds the built editor files in your repo. Must end with "/".
+// build-scratch.js fills this in automatically in launcher/scratch-launcher.html.
+const BASE = "https://raw.githubusercontent.com/Cra-Z-Gaming/scratch-editor/editor-files/scratch/";
+const ENTRY = "index.html";        // the editor's main page inside that folder
+const MANIFEST = "manifest.json";  // file list written by build-scratch.js
+// Big files you'd rather NOT download up front (they're fetched and kept in memory the
+// first time the editor asks for them). Example: /\.(wasm|tflite|task)$/   Leave null to preload everything.
+const LAZY = null;
+// -----------------------------------------------------------------------------------
+
+// This function is copied into the about:blank window and runs THERE,
+// so it keeps working even if this launcher tab is closed afterwards.
+async function bootstrap(BASE, ENTRY, MANIFEST, LAZY_SRC) {
+  const LAZY = LAZY_SRC ? new RegExp(LAZY_SRC.source, LAZY_SRC.flags) : null;
+  const say = t => { document.body.textContent = t; };
+  const mem = new Map();      // absolute URL -> { buf, type }
+  const blobs = new Map();    // absolute URL -> blob: URL
+  const pinned = new Set();   // files that were preloaded (always served from memory)
+  const abs = u => { try { return new URL(u, BASE).href; } catch (e) { return null; } };
+  const types = { js: "text/javascript", mjs: "text/javascript", css: "text/css", html: "text/html", json: "application/json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", ico: "image/x-icon", wav: "audio/wav", mp3: "audio/mpeg", wasm: "application/wasm", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf" };
+  const typeOf = p => types[p.split("?")[0].split(".").pop().toLowerCase()] || "application/octet-stream";
+  const blobFor = u => {
+    const m = mem.get(u); if (!m) return null;
+    if (!blobs.has(u)) blobs.set(u, URL.createObjectURL(new Blob([m.buf], { type: m.type })));
+    return blobs.get(u);
+  };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  try {
+    // 1. Get the editor files: from the saved copy if there is one, otherwise download them once and save them.
+    say("Starting…");
+    let db = null;
+    try {
+      db = await new Promise((res, rej) => {
+        const r = indexedDB.open("scratch-launcher", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("f");
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+    } catch (e) { db = null; }   // saving isn't available here; everything still works, just without the saved copy
+    const dbGet = key => new Promise(res => {
+      if (!db) return res(undefined);
+      try { const q = db.transaction("f").objectStore("f").get(key); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); } catch (e) { res(undefined); }
+    });
+    const dbAll = () => new Promise(res => {
+      try {
+        const st = db.transaction("f").objectStore("f"), k = st.getAllKeys(), v = st.getAll();
+        v.onsuccess = () => res([k.result, v.result]); v.onerror = () => res(null);
+      } catch (e) { res(null); }
+    });
+    const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h); };
+
+    let manifest = null;   // null when offline: then only a saved copy can be used
+    try { const r = await fetch(BASE + MANIFEST, { cache: "no-store" }); if (r.ok) manifest = await r.json(); } catch (e) { /* offline */ }
+    const files = manifest && (Array.isArray(manifest) ? manifest : manifest.files);
+    const ver = manifest && (Array.isArray(manifest) ? hash(files.join("\n")) : manifest.v);
+
+    let fromSaved = false;
+    const meta = await dbGet("meta");
+    if (meta && meta.base === BASE && (!manifest || meta.v === ver)) {
+      say("Opening your saved copy…");
+      const all = await dbAll();
+      if (all) {
+        all[0].forEach((k, i) => { if (k !== "meta") { mem.set(k, all[1][i]); pinned.add(k); } });
+        fromSaved = mem.has(abs(ENTRY));
+      }
+    }
+
+    if (!fromSaved) {
+      if (!files) throw new Error("couldn't reach " + BASE + MANIFEST + " and no saved copy exists yet");
+      const todo = files.filter(p => p === ENTRY || !(LAZY && LAZY.test(p)));
+      const queue = todo.slice(); let done = 0, bytes = 0;
+      const getOne = async p => {
+        for (let i = 0; ; i++) {
+          try {
+            const r = await fetch(abs(p));
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return await r.arrayBuffer();
+          } catch (e) {
+            if (i >= 2) throw new Error("Couldn't download " + p + " (" + e.message + ")");
+            await wait(600 * (i + 1));
+          }
+        }
+      };
+      const pull = async () => {
+        while (queue.length) {
+          const p = queue.shift(), u = abs(p), buf = await getOne(p);
+          mem.set(u, { buf, type: typeOf(p) });
+          pinned.add(u); bytes += buf.byteLength;
+          say("Downloading " + (++done) + " / " + todo.length + "  (" + (bytes / 1048576).toFixed(1) + " MB). This only happens once.");
+        }
+      };
+      await Promise.all(Array.from({ length: 8 }, pull));
+      if (!mem.has(abs(ENTRY))) throw new Error(ENTRY + " is not in " + MANIFEST);
+      if (db) {   // save it all in one go: either the whole copy is stored or none of it
+        try {
+          const t = db.transaction("f", "readwrite"), st = t.objectStore("f");
+          st.clear();
+          for (const [k, v] of mem) st.put(v, k);
+          st.put({ base: BASE, v: ver }, "meta");
+        } catch (e) { /* storage full or blocked: carry on without a saved copy */ }
+      }
+    }
+    if (!mem.has(abs(ENTRY))) throw new Error("the saved copy is incomplete. Use \"Forget saved files\" on the launcher page and try again.");
+
+    // 2. Redirect later requests to memory
+    const offline = () => !navigator.onLine;
+    const useMem = a => a && mem.has(a) && (pinned.has(a) || offline());
+    const fix = u => { const a = abs(u); return useMem(a) ? blobFor(a) : u; };
+    const keep = (a, buf, type) => { if (a && !mem.has(a)) mem.set(a, { buf, type }); };
+    const cacheable = a => a && /^https?:/.test(a) && !pinned.has(a);
+
+    // fetch(): preloaded files come from memory; everything else goes to the network
+    // and is remembered, so it still works if you go offline later.
+    const realFetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const a = abs(String(typeof input === "string" ? input : (input && input.url) || input));
+      const get = !(init && init.method && String(init.method).toUpperCase() !== "GET") && !(input && input.method && input.method !== "GET");
+      if (get && useMem(a)) { const m = mem.get(a); return new Response(m.buf.slice(0), { headers: { "content-type": m.type } }); }
+      try {
+        const r = await realFetch(input, init);
+        if (get && r.ok && cacheable(a)) r.clone().arrayBuffer().then(b => keep(a, b, r.headers.get("content-type") || typeOf(a))).catch(() => {});
+        return r;
+      } catch (e) {
+        const m = get && mem.get(a); if (m) return new Response(m.buf.slice(0), { headers: { "content-type": m.type } });
+        throw e;
+      }
+    };
+
+    // XMLHttpRequest: Scratch loads sprite/costume/sound files this way, so remember them too.
+    const xo = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+      const a = abs(String(url));
+      if (String(method).toUpperCase() === "GET" && cacheable(a) && !mem.has(a)) {
+        this.addEventListener("load", () => {
+          try {
+            if (this.status !== 200) return;
+            const t = this.getResponseHeader("content-type") || typeOf(a), r = this.response;
+            if (r instanceof Blob) r.arrayBuffer().then(b => keep(a, b, t));
+            else if (r instanceof ArrayBuffer) keep(a, r.slice(0), t);
+            else if (typeof r === "string") keep(a, new TextEncoder().encode(r).buffer, t);
+          } catch (e) { /* ignore */ }
+        });
+      }
+      return xo.call(this, method, fix(String(url)), ...rest);
+    };
+
+    // Web workers must come from the same origin as the page, so run preloaded worker files from memory.
+    // The asset "fetch worker" is switched off on purpose: Scratch then falls back to normal fetching on the
+    // main thread, which the code above can remember for offline use.
+    window.Worker = new Proxy(window.Worker, {
+      construct(Target, args) {
+        const a = abs(String(args[0]));
+        if (a && /fetch-worker/.test(a)) throw new Error("fetch worker disabled");
+        if (a && mem.has(a)) args = [blobFor(a), ...args.slice(1)];
+        return Reflect.construct(Target, args);
+      }
+    });
+
+    // The editor tries to change the page address (pushState/replaceState). An about:blank window isn't allowed to,
+    // and the uncaught error blanks the whole editor. Ignoring it is exactly what we want: the address stays about:blank.
+    for (const m of ["pushState", "replaceState"]) {
+      const orig = History.prototype[m];
+      History.prototype[m] = function (state, title, url) {
+        try { return orig.call(this, state, title, url); } catch (e) { /* ignored on purpose */ }
+      };
+    }
+
+    // Scripts, stylesheets and images that the editor adds later
+    const patch = (C, prop) => {
+      const d = Object.getOwnPropertyDescriptor(C.prototype, prop);
+      Object.defineProperty(C.prototype, prop, { ...d, set(v) { d.set.call(this, fix(String(v))); } });
+    };
+    patch(HTMLScriptElement, "src"); patch(HTMLLinkElement, "href"); patch(HTMLImageElement, "src");
+    const sa = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (n, v) {
+      if ((n === "src" || n === "href") && /^(SCRIPT|LINK|IMG)$/.test(this.tagName)) v = fix(String(v));
+      return sa.call(this, n, v);
+    };
+
+    // 3. Write the editor into this window. The address bar stays about:blank.
+    let html = new TextDecoder().decode(mem.get(abs(ENTRY)).buf);
+    html = html.replace(/(<script\b[^>]*?\bsrc=)(["'])(.*?)\2/gi, (m, a, q, v) => a + q + (blobFor(abs(v)) || v) + q);
+    html = html.replace(/(<link\b[^>]*?\bhref=)(["'])(.*?)\2/gi, (m, a, q, v) => a + q + (blobFor(abs(v)) || v) + q);
+    html = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + BASE + '">');
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    say("Couldn't load Scratch: " + e.message + ". Check your connection and try again.");
+  }
+}
+
+document.getElementById("forget").onclick = e => {
+  e.preventDefault();
+  const r = indexedDB.deleteDatabase("scratch-launcher");
+  r.onsuccess = () => { document.getElementById("st").textContent = "Saved files removed. The next open will download them again."; };
+  r.onerror = r.onblocked = () => { document.getElementById("st").textContent = "Close the Scratch window first, then try again."; };
+};
+document.getElementById("go").onclick = () => {
+  const st = document.getElementById("st");
+  const win = window.open("about:blank", "_blank");   // must open during the click
+  if (!win) { st.textContent = "Popup blocked. Allow popups for this page and try again."; return; }
+  try {
+    win.document.title = "Scratch";
+    const lazy = LAZY ? { source: LAZY.source, flags: LAZY.flags } : null;
+    win.eval("(" + bootstrap.toString() + ")(" + [BASE, ENTRY, MANIFEST, lazy].map(x => JSON.stringify(x)).join(",") + ")");
+  } catch (e) {
+    win.close();
+    st.textContent = "This page can't start Scratch here (" + e.message + "). If it's inside a preview frame, open the page on its own.";
+  }
+};
+</script>
+</body>
+</html>
