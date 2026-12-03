@@ -34,7 +34,7 @@ export class ScratchBlockCreate extends Blockly.Events.BlockCreate {
   }
 
   static fromJson(json: ScratchBlockCreateJson, workspace: Blockly.Workspace, event?: unknown): ScratchBlockCreate {
-    const newEvent = super.fromJson(json, workspace, event) as ScratchBlockCreate
+    const newEvent = super.fromJson(json, workspace, event ?? new ScratchBlockCreate()) as ScratchBlockCreate
     newEvent.xml = Blockly.utils.xml.textToDom(json.xml)
     return newEvent
   }
