@@ -47,6 +47,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 'handleFinishedLoadingUpload',
                 'handleStartSelectingFileUpload',
                 'handleChange',
+                'handleLoadFile',
                 'onload',
                 'removeFileObjects'
             ]);
@@ -62,6 +63,15 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         // step 1: this is where the upload process begins
         handleStartSelectingFileUpload () {
             this.createFileObjects(); // go to step 2
+        }
+        // Alternate step 1: load a File the caller already has (e.g. from browser save slots),
+        // skipping the file chooser. The caller is responsible for confirming replacement.
+        handleLoadFile (file) {
+            this.removeFileObjects();
+            this.fileReader = new FileReader();
+            this.fileReader.onload = this.onload;
+            this.fileToUpload = file;
+            this.props.requestProjectUpload(this.props.loadingState);
         }
         // step 2: create a FileReader and an <input> element, and issue a
         // pseudo-click to it. That will open the file chooser dialog.
@@ -191,6 +201,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 <React.Fragment>
                     <WrappedComponent
                         onStartSelectingFileUpload={this.handleStartSelectingFileUpload}
+                        onLoadProjectFile={this.handleLoadFile}
                         {...componentProps}
                     />
                 </React.Fragment>

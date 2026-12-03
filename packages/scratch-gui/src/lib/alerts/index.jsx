@@ -143,6 +143,19 @@ const alerts = [
         level: AlertLevels.WARN
     },
     {
+        alertId: 'browserSavingError',
+        clearList: ['saveSuccess', 'saving', 'savingError', 'browserSavingError'],
+        closeButton: true,
+        content: (
+            <FormattedMessage
+                defaultMessage="Project could not be saved to this browser. Storage may be full or unavailable."
+                description="Message indicating that saving to browser storage failed"
+                id="gui.alerts.browserSavingError"
+            />
+        ),
+        level: AlertLevels.WARN
+    },
+    {
         alertId: 'saveSuccess',
         alertType: AlertTypes.INLINE,
         clearList: ['saveSuccess', 'saving', 'savingError'],

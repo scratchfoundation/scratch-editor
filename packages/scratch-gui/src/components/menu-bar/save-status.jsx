@@ -55,8 +55,8 @@ const mapStateToProps = state => ({
     projectChanged: state.scratchGui.projectChanged
 });
 
-const mapDispatchToProps = dispatch => ({
-    onClickSave: () => dispatch(manualUpdateProject())
+const mapDispatchToProps = (dispatch, ownProps) => ({
+    onClickSave: ownProps.onClickSave ?? (() => dispatch(manualUpdateProject()))
 });
 
 export default connect(

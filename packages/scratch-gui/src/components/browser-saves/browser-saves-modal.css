@@ -1,0 +1,198 @@
+@import "../../css/colors.css";
+@import "../../css/units.css";
+
+.modal-content {
+    width: 38rem;
+    max-width: calc(100vw - 2rem);
+    background: $ui-white;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem 1.25rem;
+    max-height: calc(100vh - 14rem);
+    overflow-y: auto;
+    user-select: text;
+}
+
+.new-slot {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.text-input,
+.select {
+    box-sizing: border-box;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 0.25rem;
+    padding: 0.4rem 0.6rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: $text-primary;
+    background: $ui-white;
+}
+
+.text-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.text-input:focus,
+.select:focus {
+    outline: 2px solid $motion-primary;
+    outline-offset: 0;
+}
+
+.button {
+    border: 1px solid $ui-black-transparent;
+    border-radius: 0.25rem;
+    padding: 0.4rem 0.75rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: bold;
+    color: $text-primary;
+    background: $ui-white;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+    background: $ui-secondary;
+}
+
+.button:disabled,
+.select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.primary-button {
+    border-color: $motion-tertiary;
+    color: $ui-white;
+    background: $motion-primary;
+}
+
+.primary-button:hover:not(:disabled) {
+    background: $motion-tertiary;
+}
+
+.danger-button {
+    border-color: $red-tertiary;
+    color: $ui-white;
+    background: $red-primary;
+}
+
+.danger-button:hover:not(:disabled) {
+    background: $red-tertiary;
+}
+
+.hint,
+.empty {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: $text-primary-transparent;
+}
+
+.slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.slot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 2px solid $ui-tertiary;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.slot.active {
+    border-color: $motion-primary;
+    background: $ui-primary;
+}
+
+.slot.confirm-delete {
+    border-color: $red-primary;
+    background: $ui-alert-orange;
+}
+
+.slot-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    border: none;
+    padding: 0;
+    font: inherit;
+    text-align: start;
+    color: $text-primary;
+    background: none;
+    cursor: pointer;
+}
+
+.slot-name {
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: bold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.active-badge {
+    margin-inline-start: 0.5rem;
+    border-radius: 0.75rem;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.6875rem;
+    color: $ui-white;
+    background: $motion-primary;
+}
+
+.slot-details {
+    font-size: 0.75rem;
+    font-weight: normal;
+    color: $text-primary-transparent;
+}
+
+.slot-actions {
+    display: flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.confirm-message {
+    flex: 1;
+    font-size: 0.875rem;
+    font-weight: bold;
+    color: $text-primary;
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-top: 1px solid $ui-tertiary;
+    padding-top: 0.75rem;
+}
+
+.autosave {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    color: $text-primary;
+    cursor: pointer;
+}
+
+.save-now-button {
+    margin-inline-start: auto;
+}

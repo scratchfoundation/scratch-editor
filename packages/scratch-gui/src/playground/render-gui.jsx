@@ -82,6 +82,7 @@ export default appTarget => {
                 showComingSoon
                 backpackHost={backpackHost}
                 canSave={false}
+                canSaveToBrowser
                 onClickLogo={onClickLogo}
             />
     );

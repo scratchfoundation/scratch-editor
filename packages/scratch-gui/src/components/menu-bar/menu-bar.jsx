@@ -28,6 +28,7 @@ import FileMenu from './file-menu.jsx';
 import EditMenu from './edit-menu.jsx';
 import ModeMenu from './mode-menu.jsx';
 import AboutMenu from './about-menu.jsx';
+import BrowserSaves from '../../containers/browser-saves.jsx';
 
 import {openTipsLibrary, openDebugModal} from '../../reducers/modals';
 import {setPlayer} from '../../reducers/mode';
@@ -54,6 +55,7 @@ import {
 } from '../../reducers/menus';
 
 import collectMetadata from '../../lib/collect-metadata';
+import {requestBrowserSave} from '../../lib/browser-saves';
 import {PLATFORM} from '../../lib/platform';
 
 import styles from './menu-bar.css';
@@ -167,6 +169,7 @@ class MenuBar extends React.Component {
         bindAll(this, [
             'handleClickNew',
             'handleClickSeeCommunity',
+            'handleClickSave',
             'handleClickShare',
             'handleSetMode',
             'handleKeyPress',
@@ -192,6 +195,13 @@ class MenuBar extends React.Component {
         );
         if (readyToReplaceProject) {
             this.props.onClickNew(this.props.canSave && this.props.canCreateNew);
+        }
+    }
+    handleClickSave () {
+        if (this.props.canSaveToBrowser) {
+            requestBrowserSave();
+        } else {
+            this.props.onClickSave();
         }
     }
     handleClickSeeCommunity (waitForUpdate) {
@@ -256,7 +266,7 @@ class MenuBar extends React.Component {
     handleKeyPress (event) {
         const modifier = bowser.mac ? event.metaKey : event.ctrlKey;
         if (modifier && event.key === 's') {
-            this.props.onClickSave();
+            this.handleClickSave();
             event.preventDefault();
         }
     }
@@ -378,9 +388,9 @@ class MenuBar extends React.Component {
                             onStartSelectingFileUpload={this.props.onStartSelectingFileUpload}
                             onClickNew={this.handleClickNew}
                             onClickRemix={this.props.onClickRemix}
-                            onClickSave={this.props.onClickSave}
+                            onClickSave={this.handleClickSave}
                             getSaveToComputerHandler={this.getSaveToComputerHandler}
-                            canSave={this.props.canSave}
+                            canSave={this.props.canSave || this.props.canSaveToBrowser}
                             canCreateCopy={this.props.canCreateCopy}
                             canRemix={this.props.canRemix}
                             intl={this.props.intl}
@@ -394,6 +404,9 @@ class MenuBar extends React.Component {
                             restoreOptionMessage={this.restoreOptionMessage}
                             depth={1}
                         />
+                        {this.props.canSaveToBrowser && (<BrowserSaves
+                            onLoadProjectFile={this.props.onLoadProjectFile}
+                        />)}
                         {this.props.isTotallyNormal && (<ModeMenu
                             onSetMode={this.handleSetMode}
                             modeNow={this.props.modeNow}
@@ -515,8 +528,11 @@ class MenuBar extends React.Component {
                 logged in, and whether a session is available to log in with */}
                 <div className={styles.accountInfoGroup}>
                     <div className={styles.menuBarItem}>
-                        {this.props.canSave ? (
-                            <SaveStatus className={classNames(styles.hoverable, styles.menuBarItem)} />
+                        {(this.props.canSave || this.props.canSaveToBrowser) ? (
+                            <SaveStatus
+                                className={classNames(styles.hoverable, styles.menuBarItem)}
+                                onClickSave={this.props.canSaveToBrowser ? this.handleClickSave : undefined}
+                            />
                         ) : this.props.showSaveToComputer && (
                             <SB3Downloader>{(className, downloadProjectCallback) => (
                                 <button
@@ -692,6 +708,7 @@ MenuBar.propTypes = {
     canManageFiles: PropTypes.bool,
     canRemix: PropTypes.bool,
     canSave: PropTypes.bool,
+    canSaveToBrowser: PropTypes.bool,
     canShare: PropTypes.bool,
     className: PropTypes.string,
     confirmReadyToReplaceProject: PropTypes.func,
@@ -728,6 +745,7 @@ MenuBar.propTypes = {
     onClickRemix: PropTypes.func,
     onClickSave: PropTypes.func,
     onClickSaveAsCopy: PropTypes.func,
+    onLoadProjectFile: PropTypes.func,
     onLogOut: PropTypes.func,
     onOpenRegistration: PropTypes.func,
     onOpenTipLibrary: PropTypes.func,

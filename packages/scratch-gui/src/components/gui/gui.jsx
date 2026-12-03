@@ -137,6 +137,7 @@ const GUIComponent = props => {
         canManageFiles,
         canRemix,
         canSave,
+        canSaveToBrowser,
         canCreateCopy,
         canShare,
         canUseCloud,
@@ -185,6 +186,7 @@ const GUIComponent = props => {
         onSeeCommunity,
         onShare,
         onShowPrivacyPolicy,
+        onLoadProjectFile,
         onStartSelectingFileUpload,
         onTelemetryModalCancel,
         onTelemetryModalOptIn,
@@ -350,6 +352,7 @@ const GUIComponent = props => {
                             canManageFiles={canManageFiles}
                             canRemix={canRemix}
                             canSave={canSave}
+                            canSaveToBrowser={canSaveToBrowser}
                             canShare={canShare}
                             className={styles.menuBarPosition}
                             enableCommunity={enableCommunity}
@@ -368,6 +371,7 @@ const GUIComponent = props => {
                             onProjectTelemetryEvent={onProjectTelemetryEvent}
                             onSeeCommunity={onSeeCommunity}
                             onShare={onShare}
+                            onLoadProjectFile={onLoadProjectFile}
                             onStartSelectingFileUpload={onStartSelectingFileUpload}
                             onToggleLoginOpen={onToggleLoginOpen}
                             userOwnsProject={userOwnsProject}
@@ -603,6 +607,7 @@ GUIComponent.propTypes = {
     canManageFiles: PropTypes.bool,
     canRemix: PropTypes.bool,
     canSave: PropTypes.bool,
+    canSaveToBrowser: PropTypes.bool,
     canShare: PropTypes.bool,
     canUseCloud: PropTypes.bool,
     cardsVisible: PropTypes.bool,
@@ -644,6 +649,7 @@ GUIComponent.propTypes = {
     onSeeCommunity: PropTypes.func,
     onShare: PropTypes.func,
     onShowPrivacyPolicy: PropTypes.func,
+    onLoadProjectFile: PropTypes.func,
     onStartSelectingFileUpload: PropTypes.func,
     onTabSelect: PropTypes.func,
     onTelemetryModalCancel: PropTypes.func,
@@ -687,6 +693,7 @@ GUIComponent.defaultProps = {
     canManageFiles: true,
     canRemix: false,
     canSave: false,
+    canSaveToBrowser: false,
     canCreateCopy: false,
     canShare: false,
     canUseCloud: false,
