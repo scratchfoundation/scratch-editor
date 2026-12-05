@@ -33,7 +33,7 @@
     "watch": "webpack --mode development --watch"
   },
   "dependencies": {
-    "@blockly/continuous-toolbox": "7.0.9",
+    "@blockly/continuous-toolbox": "13.5.0",
     "@blockly/field-colour": "6.0.12",
     "blockly": "12.5.1"
   },
