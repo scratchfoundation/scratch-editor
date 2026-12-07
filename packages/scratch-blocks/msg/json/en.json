@@ -452,5 +452,8 @@
   "ARIA_LABEL_TRASH_EMPTY": "Trash, currently empty",
   "ARIA_LABEL_TURN_ON_ALL": "Turn on all",
   "ARIA_LABEL_CHOOSE_COLOR_FROM_STAGE": "Choose color from stage",
-  "ARIA_LABEL_MIDI_NOTE": "MIDI note"
+  "ARIA_LABEL_MIDI_NOTE": "MIDI note",
+  "FIELD_COLOUR_HSV_HUE_LABEL": "Color",
+  "FIELD_COLOUR_HSV_BRIGHTNESS_LABEL": "Brightness",
+  "FIELD_COLOUR_HSV_SATURATION_LABEL": "Saturation"
 }
