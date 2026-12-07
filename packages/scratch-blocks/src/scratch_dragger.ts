@@ -34,9 +34,12 @@ export class ScratchDragger extends Blockly.dragging.Dragger {
   override onDragStart(event?: PointerEvent | KeyboardEvent) {
     if (this.draggable instanceof Blockly.BlockSvg) {
       this.originatedFromFlyout = this.draggable.workspace.isFlyout
+    }
+    super.onDragStart(event)
+    if (this.draggable instanceof Blockly.BlockSvg) {
       this.draggable.workspace.addClass(BOUNDLESS_CLASS)
     }
-    return super.onDragStart(event)
+    return this.draggable
   }
 
   /**
