@@ -35,6 +35,8 @@ export class FieldColourSlider extends FieldColourHsvSliders {
    */
   static activateEyedropper_?: (callback: (colour: string) => void) => void
 
+  protected static override readonly HUE_SLIDER_MAX: number = 100
+
   /**
    * Path to the eyedropper svg icon.
    */
