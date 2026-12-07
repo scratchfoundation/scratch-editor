@@ -43,17 +43,6 @@ export class FieldColourSlider extends FieldColourHsvSliders {
   protected override showEditor_() {
     super.showEditor_()
 
-    // Blockly's field labels the first slider as "Hue"; relabel to "Color".
-    const div = Blockly.DropDownDiv.getContentDiv()
-    const colorLabel = div.querySelector('.fieldColourSliderLabel span')
-    if (colorLabel) {
-      colorLabel.textContent = Blockly.Msg.COLOUR_HUE_LABEL
-    }
-    const colorSlider = div.querySelector('.fieldColourSlider')
-    if (colorSlider) {
-      Blockly.utils.aria.setState(colorSlider, Blockly.utils.aria.State.LABEL, Blockly.Msg.COLOUR_HUE_LABEL)
-    }
-
     if (FieldColourSlider.activateEyedropper_) {
       const button = document.createElement('button')
       button.setAttribute('class', 'scratchEyedropper')
@@ -65,7 +54,7 @@ export class FieldColourSlider extends FieldColourHsvSliders {
       const image = document.createElement('img')
       image.src = Blockly.getMainWorkspace().options.pathToMedia + this.EYEDROPPER_PATH
       button.appendChild(image)
-      div.appendChild(button)
+      Blockly.DropDownDiv.getContentDiv().appendChild(button)
       button.addEventListener('click', () => {
         this.activateEyedropperInternal_()
       })
