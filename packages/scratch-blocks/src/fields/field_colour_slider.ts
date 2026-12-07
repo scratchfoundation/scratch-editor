@@ -69,6 +69,7 @@ export class FieldColourSlider extends FieldColourHsvSliders {
   private activateEyedropperInternal_() {
     FieldColourSlider.activateEyedropper_?.((chosenColour: string) => {
       this.setValue(chosenColour)
+      this.updateSliderValues()
     })
   }
 }
