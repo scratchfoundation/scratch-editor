@@ -260,6 +260,7 @@ class Stage extends React.Component {
             this.pickY = mousePosition[1];
             // Immediately update the color picker info
             this.setState({colorInfo: this.getColorInfo(this.pickX, this.pickY)});
+            e.preventDefault();
         } else {
             if (e.button === 0 || (window.TouchEvent && e instanceof TouchEvent)) {
                 this.setState({
@@ -340,7 +341,7 @@ class Stage extends React.Component {
     }
     onStartDrag (x, y) {
         if (this.state.dragId) return;
-        
+
         // Targets with no attached drawable cannot be dragged.
         let draggableTargets = this.props.vm.runtime.targets.filter(
             target => Number.isFinite(target.drawableID)

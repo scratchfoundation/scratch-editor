@@ -4,4 +4,5 @@
     position: absolute;
     border-radius: 100%;
     border: 4px solid $ui-black-transparent;
+    pointer-events: none;
 }
