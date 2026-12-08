@@ -1,4 +1,4 @@
-jest.mock('../../../src/lib/analytics.js', () => ({
+jest.mock('../../../src/lib/analytics', () => ({
     event: () => {}
 }));
 
