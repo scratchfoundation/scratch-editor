@@ -10,7 +10,6 @@ export {EditorState, type EditorStateParams} from './lib/editor-state';
 export {type AccountMenuItem, type AccountMenuOptions} from './lib/account-menu-options';
 
 export {setAppElement} from 'react-modal';
-export {setAnalyticsHandler, type AnalyticsEvent, type AnalyticsHandler} from './lib/analytics';
 
 export * from './gui-config';
 export * from './exported-reducers';

@@ -4,6 +4,7 @@ import queryString from 'query-string';
 import {connect} from 'react-redux';
 
 import {detectTutorialId} from './tutorial-from-url';
+import {getAnalyticsEventHandler} from './analytics';
 
 import {activateDeck} from '../reducers/cards';
 import {openTipsLibrary} from '../reducers/modals';
@@ -22,6 +23,11 @@ const QueryParserHOC = function (WrappedComponent) {
                 if (tutorialId === 'all') {
                     this.openTutorials();
                 } else {
+                    props.onAnalyticsEvent({
+                        category: 'how-to',
+                        action: 'load from url',
+                        label: tutorialId
+                    });
                     this.setActiveCards(tutorialId);
                 }
             }
@@ -36,6 +42,7 @@ const QueryParserHOC = function (WrappedComponent) {
             const {
                 onOpenTipsLibrary,
                 onUpdateReduxDeck,
+                onAnalyticsEvent,
                 ...componentProps
             } = this.props;
             return (
@@ -47,8 +54,12 @@ const QueryParserHOC = function (WrappedComponent) {
     }
     QueryParserComponent.propTypes = {
         onOpenTipsLibrary: PropTypes.func,
-        onUpdateReduxDeck: PropTypes.func
+        onUpdateReduxDeck: PropTypes.func,
+        onAnalyticsEvent: PropTypes.func.isRequired
     };
+    const mapStateToProps = state => ({
+        onAnalyticsEvent: getAnalyticsEventHandler(state.scratchGui.config)
+    });
     const mapDispatchToProps = dispatch => ({
         onOpenTipsLibrary: () => {
             dispatch(openTipsLibrary());
@@ -58,7 +69,7 @@ const QueryParserHOC = function (WrappedComponent) {
         }
     });
     return connect(
-        null,
+        mapStateToProps,
         mapDispatchToProps
     )(QueryParserComponent);
 };

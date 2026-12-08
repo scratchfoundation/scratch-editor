@@ -1,34 +1,19 @@
-export interface AnalyticsEvent {
-    category: string;
-    action?: string;
-    label?: string;
-}
-
-export type AnalyticsHandler = (event: AnalyticsEvent) => void;
+import type {AnalyticsEvent, GUIConfig} from '../gui-config';
 
 type WindowWithDataLayer = Window & {dataLayer?: unknown[]};
 
-/**
- * Push the event onto the GTM data layer. This uses the GTM snippets directly because
- * `react-gtm-module` doesn't support GTM environments (GTM_ENV_AUTH).
- * @param {AnalyticsEvent} event The event to send.
- */
+// Pushes the event onto the GTM data layer. This uses the GTM snippets directly because
+// `react-gtm-module` doesn't support GTM environments (GTM_ENV_AUTH).
 const pushToDataLayer = ({category, action, label}: AnalyticsEvent) => {
     const globals = window as WindowWithDataLayer;
     globals.dataLayer = globals.dataLayer || [];
     globals.dataLayer.push({event: category, action, label});
 };
 
-let handler: AnalyticsHandler = pushToDataLayer;
-
 /**
- * Choose how the GUI sends analytics events. By default, they are pushed to `window.dataLayer`.
- * @param {AnalyticsHandler} newHandler Receives every analytics event.
+ * Get the function the GUI calls to report analytics events.
+ * @param {GUIConfig} config The GUI config.
+ * @returns {(event: AnalyticsEvent) => void} The config's `onAnalyticsEvent`, or `pushToDataLayer` if it has none.
  */
-export const setAnalyticsHandler = (newHandler: AnalyticsHandler) => {
-    handler = newHandler;
-};
-
-export default {
-    event: (event: AnalyticsEvent) => handler(event)
-};
+export const getAnalyticsEventHandler = (config: GUIConfig) =>
+    config.onAnalyticsEvent ?? pushToDataLayer;

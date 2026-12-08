@@ -1,30 +1,24 @@
-describe('analytics', () => {
-    let analytics;
-    let setAnalyticsHandler;
+import {getAnalyticsEventHandler} from '../../../src/lib/analytics';
+import {legacyConfig} from '../../../src/legacy-config';
 
+describe('getAnalyticsEventHandler', () => {
     beforeEach(() => {
-        jest.resetModules();
-        ({default: analytics, setAnalyticsHandler} = require('../../../src/lib/analytics'));
         delete window.dataLayer;
     });
 
-    test('pushes events to window.dataLayer by default', () => {
-        analytics.event({category: 'extensions', action: 'added', label: 'pen'});
+    test('pushes events to window.dataLayer when the config has no onAnalyticsEvent', () => {
+        const onAnalyticsEvent = getAnalyticsEventHandler(legacyConfig);
+
+        onAnalyticsEvent({category: 'extensions', action: 'added', label: 'pen'});
 
         expect(window.dataLayer).toEqual([
             {event: 'extensions', action: 'added', label: 'pen'}
         ]);
     });
 
-    test('sends events to a custom handler instead of window.dataLayer', () => {
-        const handler = jest.fn();
-        setAnalyticsHandler(handler);
+    test('returns the config\'s onAnalyticsEvent', () => {
+        const onAnalyticsEvent = jest.fn();
 
-        const event = {category: 'extensions', action: 'added', label: 'pen'};
-        analytics.event(event);
-
-        expect(handler).toHaveBeenCalledTimes(1);
-        expect(handler).toHaveBeenCalledWith(event);
-        expect(window.dataLayer).toBeUndefined();
+        expect(getAnalyticsEventHandler({...legacyConfig, onAnalyticsEvent})).toBe(onAnalyticsEvent);
     });
 });

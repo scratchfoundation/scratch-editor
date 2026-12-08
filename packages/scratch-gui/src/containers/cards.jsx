@@ -1,3 +1,4 @@
+import bindAll from 'lodash.bindall';
 import {connect} from 'react-redux';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -20,8 +21,15 @@ import {
 import CardsComponent from '../components/cards/cards.jsx';
 import {loadImageData} from '../lib/libraries/decks/translate-image.js';
 import {PLATFORM} from '../lib/platform.js';
+import {getAnalyticsEventHandler} from '../lib/analytics';
 
 class Cards extends React.Component {
+    constructor (props) {
+        super(props);
+        bindAll(this, [
+            'handleNextStep'
+        ]);
+    }
     componentDidMount () {
         if (this.props.locale !== 'en') {
             loadImageData(this.props.locale, this.props.platform);
@@ -32,9 +40,20 @@ class Cards extends React.Component {
             loadImageData(this.props.locale, this.props.platform);
         }
     }
+    handleNextStep () {
+        if (this.props.activeDeckId !== null) {
+            this.props.onAnalyticsEvent({
+                category: 'how-to',
+                action: 'next step',
+                label: `${this.props.activeDeckId} - ${this.props.step}`
+            });
+        }
+        this.props.onNextStep();
+    }
     render () {
         const props = {
             ...this.props,
+            onNextStep: this.handleNextStep,
             // Assume user is offline and don't attempt to
             // download and show videos
             showVideos: this.props.platform !== PLATFORM.DESKTOP &&
@@ -47,8 +66,12 @@ class Cards extends React.Component {
 }
 
 Cards.propTypes = {
+    activeDeckId: PropTypes.string,
     locale: PropTypes.string.isRequired,
-    platform: PropTypes.oneOf(Object.keys(PLATFORM))
+    onAnalyticsEvent: PropTypes.func.isRequired,
+    onNextStep: PropTypes.func.isRequired,
+    platform: PropTypes.oneOf(Object.keys(PLATFORM)),
+    step: PropTypes.number.isRequired
 };
 
 const mapStateToProps = state => ({
@@ -62,7 +85,8 @@ const mapStateToProps = state => ({
     isRtl: state.locales.isRtl,
     locale: state.locales.locale,
     dragging: state.scratchGui.cards.dragging,
-    platform: state.scratchGui.platform.platform
+    platform: state.scratchGui.platform.platform,
+    onAnalyticsEvent: getAnalyticsEventHandler(state.scratchGui.config)
 });
 
 const mapDispatchToProps = dispatch => ({

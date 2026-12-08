@@ -46,6 +46,7 @@ import DebugModal from '../debug-modal/debug-modal.jsx';
 import {setPlatform} from '../../reducers/platform.js';
 import {setTheme} from '../../reducers/settings.js';
 import {PLATFORM} from '../../lib/platform.js';
+import {getAnalyticsEventHandler} from '../../lib/analytics';
 import {MenuRefProvider} from '../../contexts/menu-ref-context.jsx';
 import {ModalFocusProvider} from '../../contexts/modal-focus-context.jsx';
 
@@ -172,6 +173,7 @@ const GUIComponent = props => {
         onActivateCostumesTab,
         onActivateSoundsTab,
         onActivateTab,
+        onAnalyticsEvent,
         onClickLogo,
         onExtensionButtonClick,
         onNewSpriteClick,
@@ -323,6 +325,7 @@ const GUIComponent = props => {
                     ) : null}
                     {<DebugModal
                         isOpen={debugModalVisible}
+                        onAnalyticsEvent={onAnalyticsEvent}
                         onClose={onCloseDebugModal}
                     />}
                     {backdropLibraryVisible ? (
@@ -630,6 +633,7 @@ GUIComponent.propTypes = {
     onActivateCostumesTab: PropTypes.func,
     onActivateSoundsTab: PropTypes.func,
     onActivateTab: PropTypes.func,
+    onAnalyticsEvent: PropTypes.func.isRequired,
     onClickLogo: PropTypes.func,
     onExtensionButtonClick: PropTypes.func,
     onLogOut: PropTypes.func,
@@ -709,7 +713,8 @@ const mapStateToProps = state => ({
     stageSizeMode: state.scratchGui.stageSize.stageSize,
     colorMode: state.scratchGui.settings.colorMode,
     theme: state.scratchGui.settings.theme,
-    backpackConfigured: !!state.scratchGui.config.storage?.backpackStorage
+    backpackConfigured: !!state.scratchGui.config.storage?.backpackStorage,
+    onAnalyticsEvent: getAnalyticsEventHandler(state.scratchGui.config)
 });
 
 const mapDispatchToProps = dispatch => ({

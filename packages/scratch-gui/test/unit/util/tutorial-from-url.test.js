@@ -1,7 +1,3 @@
-jest.mock('../../../src/lib/analytics', () => ({
-    event: () => {}
-}));
-
 jest.mock('../../../src/lib/libraries/decks/index.jsx', () => ({
     noUrlId: {},
     foo: {urlId: 'one'},
