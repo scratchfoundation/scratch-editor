@@ -18,6 +18,14 @@
   },
   "main": "./dist/main.mjs",
   "types": "./dist/types/src/index.d.ts",
+  "files": [
+    "dist",
+    "media",
+    "msg",
+    "src",
+    "LICENSE",
+    "TRADEMARK"
+  ],
   "scripts": {
     "build": "webpack --mode production",
     "format": "prettier --write . && eslint --fix",
