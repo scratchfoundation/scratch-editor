@@ -21,7 +21,7 @@ import {
 import CardsComponent from '../components/cards/cards.jsx';
 import {loadImageData} from '../lib/libraries/decks/translate-image.js';
 import {PLATFORM} from '../lib/platform.js';
-import {getAnalyticsEventHandler} from '../lib/analytics';
+import {selectAnalyticsEventHandler} from '../lib/analytics';
 
 class Cards extends React.Component {
     constructor (props) {
@@ -86,7 +86,7 @@ const mapStateToProps = state => ({
     locale: state.locales.locale,
     dragging: state.scratchGui.cards.dragging,
     platform: state.scratchGui.platform.platform,
-    onAnalyticsEvent: getAnalyticsEventHandler(state.scratchGui.config)
+    onAnalyticsEvent: selectAnalyticsEventHandler(state)
 });
 
 const mapDispatchToProps = dispatch => ({

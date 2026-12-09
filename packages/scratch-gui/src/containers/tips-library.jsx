@@ -7,7 +7,7 @@ import intlShape from '../lib/intlShape.js';
 import decksLibraryContent from '../lib/libraries/decks/index.jsx';
 import tutorialTags from '../lib/libraries/tutorial-tags';
 
-import {getAnalyticsEventHandler} from '../lib/analytics';
+import {selectAnalyticsEventHandler} from '../lib/analytics';
 import {PLATFORM} from '../lib/platform.js';
 
 import LibraryComponent from '../components/library/library.jsx';
@@ -137,7 +137,7 @@ const mapStateToProps = state => ({
     visible: state.scratchGui.modals.tipsLibrary,
     projectId: state.scratchGui.projectState.projectId,
     platform: state.scratchGui.platform.platform,
-    onAnalyticsEvent: getAnalyticsEventHandler(state.scratchGui.config)
+    onAnalyticsEvent: selectAnalyticsEventHandler(state)
 });
 
 const mapDispatchToProps = dispatch => ({

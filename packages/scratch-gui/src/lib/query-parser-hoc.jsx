@@ -4,7 +4,7 @@ import queryString from 'query-string';
 import {connect} from 'react-redux';
 
 import {detectTutorialId} from './tutorial-from-url';
-import {getAnalyticsEventHandler} from './analytics';
+import {selectAnalyticsEventHandler} from './analytics';
 
 import {activateDeck} from '../reducers/cards';
 import {openTipsLibrary} from '../reducers/modals';
@@ -58,7 +58,7 @@ const QueryParserHOC = function (WrappedComponent) {
         onAnalyticsEvent: PropTypes.func.isRequired
     };
     const mapStateToProps = state => ({
-        onAnalyticsEvent: getAnalyticsEventHandler(state.scratchGui.config)
+        onAnalyticsEvent: selectAnalyticsEventHandler(state)
     });
     const mapDispatchToProps = dispatch => ({
         onOpenTipsLibrary: () => {

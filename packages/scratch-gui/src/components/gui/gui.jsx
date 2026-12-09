@@ -46,7 +46,7 @@ import DebugModal from '../debug-modal/debug-modal.jsx';
 import {setPlatform} from '../../reducers/platform.js';
 import {setTheme} from '../../reducers/settings.js';
 import {PLATFORM} from '../../lib/platform.js';
-import {getAnalyticsEventHandler} from '../../lib/analytics';
+import {selectAnalyticsEventHandler} from '../../lib/analytics';
 import {MenuRefProvider} from '../../contexts/menu-ref-context.jsx';
 import {ModalFocusProvider} from '../../contexts/modal-focus-context.jsx';
 
@@ -714,7 +714,7 @@ const mapStateToProps = state => ({
     colorMode: state.scratchGui.settings.colorMode,
     theme: state.scratchGui.settings.theme,
     backpackConfigured: !!state.scratchGui.config.storage?.backpackStorage,
-    onAnalyticsEvent: getAnalyticsEventHandler(state.scratchGui.config)
+    onAnalyticsEvent: selectAnalyticsEventHandler(state)
 });
 
 const mapDispatchToProps = dispatch => ({

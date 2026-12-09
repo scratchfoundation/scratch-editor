@@ -3,7 +3,7 @@ import React from 'react';
 import bindAll from 'lodash.bindall';
 import ConnectionModalComponent, {PHASES} from '../components/connection-modal/connection-modal.jsx';
 import VM from '@scratch/scratch-vm';
-import {getAnalyticsEventHandler} from '../lib/analytics';
+import {selectAnalyticsEventHandler} from '../lib/analytics';
 import extensionData from '../lib/libraries/extensions/index.jsx';
 import {connect} from 'react-redux';
 
@@ -173,7 +173,7 @@ ConnectionModal.propTypes = {
 
 const mapStateToProps = state => ({
     extensionId: state.scratchGui.connectionModal.extensionId,
-    onAnalyticsEvent: getAnalyticsEventHandler(state.scratchGui.config)
+    onAnalyticsEvent: selectAnalyticsEventHandler(state)
 });
 
 const mapDispatchToProps = dispatch => ({

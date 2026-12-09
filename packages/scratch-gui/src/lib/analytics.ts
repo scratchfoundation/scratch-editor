@@ -2,6 +2,11 @@ import type {AnalyticsEvent, GUIConfig} from '../gui-config';
 import log from './log.js';
 
 type AnalyticsEventHandler = (event: AnalyticsEvent) => void;
+
+interface StateWithConfig {
+    scratchGui: {config: GUIConfig};
+}
+
 type WindowWithDataLayer = Window & {dataLayer?: unknown[]};
 
 // Pushes the event onto the GTM data layer. This uses the GTM snippets directly because
@@ -25,12 +30,12 @@ const guard = (handler: AnalyticsEventHandler): AnalyticsEventHandler => event =
 const guardedHandlers = new WeakMap<AnalyticsEventHandler, AnalyticsEventHandler>();
 
 /**
- * Get the function the GUI calls to report analytics events.
- * @param {GUIConfig} config The GUI config.
+ * Select the function the GUI calls to report analytics events.
+ * @param {StateWithConfig} state The Redux state.
  * @returns {AnalyticsEventHandler} The config's `onAnalyticsEvent`, guarded against errors, or `pushToDataLayer`.
  */
-export const getAnalyticsEventHandler = (config: GUIConfig) => {
-    const {onAnalyticsEvent} = config;
+export const selectAnalyticsEventHandler = (state: StateWithConfig) => {
+    const {onAnalyticsEvent} = state.scratchGui.config;
     if (!onAnalyticsEvent) return pushToDataLayer;
     if (!guardedHandlers.has(onAnalyticsEvent)) {
         guardedHandlers.set(onAnalyticsEvent, guard(onAnalyticsEvent));

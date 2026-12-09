@@ -7,7 +7,7 @@ import React from 'react';
 import VMScratchBlocks from '../lib/blocks';
 import VM from '@scratch/scratch-vm';
 
-import {getAnalyticsEventHandler} from '../lib/analytics';
+import {selectAnalyticsEventHandler} from '../lib/analytics';
 import log from '../lib/log.js';
 import Prompt from './prompt.jsx';
 import BlocksComponent from '../components/blocks/blocks.jsx';
@@ -812,7 +812,7 @@ const mapStateToProps = state => ({
     isRtl: state.locales.isRtl,
     locale: state.locales.locale,
     messages: state.locales.messages,
-    onAnalyticsEvent: getAnalyticsEventHandler(state.scratchGui.config),
+    onAnalyticsEvent: selectAnalyticsEventHandler(state),
     toolboxXML: state.scratchGui.toolbox.toolboxXML,
     customProceduresVisible: state.scratchGui.customProcedures.active,
     workspaceMetrics: state.scratchGui.workspaceMetrics,
