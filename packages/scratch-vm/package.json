@@ -1,6 +1,6 @@
 {
   "name": "@scratch/scratch-vm",
-  "version": "16.0.0",
+  "version": "16.0.1",
   "description": "Virtual Machine for Scratch 3.0",
   "keywords": [],
   "homepage": "https://github.com/scratchfoundation/scratch-vm#readme",
@@ -57,9 +57,9 @@
     "allow-incomplete-coverage": true
   },
   "dependencies": {
-    "@scratch/scratch-render": "16.0.0",
-    "@scratch/scratch-storage": "16.0.0",
-    "@scratch/scratch-svg-renderer": "16.0.0",
+    "@scratch/scratch-render": "16.0.1",
+    "@scratch/scratch-storage": "16.0.1",
+    "@scratch/scratch-svg-renderer": "16.0.1",
     "@vernier/godirect": "1.8.3",
     "arraybuffer-loader": "1.0.8",
     "atob": "2.1.2",
@@ -82,7 +82,7 @@
   "devDependencies": {
     "@babel/core": "7.29.17",
     "@babel/preset-env": "7.29.17",
-    "@scratch/scratch-blocks": "16.0.0",
+    "@scratch/scratch-blocks": "16.0.1",
     "adm-zip": "0.4.11",
     "babel-loader": "9.2.1",
     "callsite": "1.0.0",

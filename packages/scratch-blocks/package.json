@@ -1,6 +1,6 @@
 {
   "name": "@scratch/scratch-blocks",
-  "version": "16.0.0",
+  "version": "16.0.1",
   "description": "Scratch Blocks is a library for building creative computing interfaces.",
   "homepage": "https://github.com/scratchfoundation/scratch-blocks#readme",
   "repository": {
