@@ -59,9 +59,9 @@
     "twgl.js": "4.24.0"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "8.1.5",
     "@babel/polyfill": "7.12.1",
-    "@babel/preset-env": "7.29.17",
+    "@babel/preset-env": "8.1.5",
     "@scratch/scratch-storage": "16.0.1",
     "@scratch/scratch-vm": "16.0.1",
     "babel-loader": "9.2.1",
