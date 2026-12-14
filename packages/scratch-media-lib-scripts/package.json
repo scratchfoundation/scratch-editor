@@ -1,6 +1,6 @@
 {
   "name": "@scratch/scratch-media-lib-scripts",
-  "version": "16.0.1",
+  "version": "16.1.0",
   "description": "Build scripts for Scratch media library assets",
   "main": "index.js",
   "bin": {
