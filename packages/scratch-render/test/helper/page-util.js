@@ -3,18 +3,23 @@
 
 // Wait for all SVG skins to be loaded.
 // TODO: this is extremely janky and should be removed once vm.loadProject waits for SVG skins to load
-// https://github.com/LLK/scratch-render/issues/563
+// https://github.com/scratchfoundation/scratch-render/issues/563
 window.waitForSVGSkinLoad = renderer => new Promise(resolve => {
-     
+
     let interval;
 
     const waitInner = () => {
         let numSVGSkins = 0;
         let numLoadedSVGSkins = 0;
         for (const skin of renderer._allSkins) {
-            if (skin.constructor.name !== 'SVGSkin') continue;
+            // Class names are minified in the built renderer, so recognize SVG skins by shape.
+            if (!skin?._svgImage) continue;
             numSVGSkins++;
-            if (skin._svgImage.complete) numLoadedSVGSkins++;
+            // `_svgImage.complete` can be true before the image's onload has run, and until then the skin has no
+            // texture or silhouette. An SVG with no width or height never sets `_svgImageLoaded`, so count those
+            // once the image is complete.
+            const isEmpty = skin._size[0] === 0 || skin._size[1] === 0;
+            if (skin._svgImageLoaded || (isEmpty && skin._svgImage.src && skin._svgImage.complete)) numLoadedSVGSkins++;
         }
 
         if (numSVGSkins === numLoadedSVGSkins) {
