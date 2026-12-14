@@ -17,7 +17,7 @@ const messages = defineMessages({
     },
     forThisSpriteMessage: {
         defaultMessage: 'For this sprite only',
-        description: 'Option message when creating a varaible for making it only available to the current sprite',
+        description: 'Option message when creating a variable for making it only available to the current sprite',
         id: 'gui.gui.variableScopeOptionSpriteOnly'
     },
     cloudVarOptionMessage: {
@@ -52,6 +52,7 @@ const PromptComponent = props => (
             <Box>
                 <input
                     autoFocus
+                    aria-label={props.label}
                     className={styles.variableNameTextInput}
                     defaultValue={props.defaultValue}
                     name={props.label}
