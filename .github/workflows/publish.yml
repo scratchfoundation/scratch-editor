@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0 # full history for semantic-release
+          persist-credentials: false
 
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -46,12 +47,12 @@ jobs:
             "https://github.com/${GITHUB_REPOSITORY}.git" \
             "https://github.com/${GITHUB_REPOSITORY}"
           do
-            git config "url.${SINK_URL}.pushInsteadOf" "$url"
+            git config --add "url.${SINK_URL}.pushInsteadOf" "$url"
           done
 
       - name: Run semantic-release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # No GITHUB_TOKEN and no persisted checkout credentials: if a push
+        # ever misses the sink, it fails instead of reaching origin.
         run: npx semantic-release
 
       - name: Capture release outputs

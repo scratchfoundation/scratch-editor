@@ -4,7 +4,6 @@ import PropTypes from 'prop-types';
 import ReactModal from 'react-modal';
 import classNames from 'classnames';
 import {sections} from './sections/sections';
-import GA4 from '../../lib/analytics';
 
 import styles from './debug-modal.css';
 import debugIcon from './icons/icon--debug.svg';
@@ -32,15 +31,15 @@ const messages = defineMessages({
     }
 });
 
-const logTopicChange = topicIndex => {
-    GA4.event({
-        category: 'change_topic_debug_modal',
-        label: sections[topicIndex].id
-    });
-};
-
-const DebugModal = ({isOpen, onClose = () => {}}) => {
+const DebugModal = ({isOpen, onAnalyticsEvent, onClose = () => {}}) => {
     const [selectedTopicIndex, setSelectedTopicIndex] = useState(0);
+
+    const logTopicChange = useCallback(topicIndex => {
+        onAnalyticsEvent({
+            category: 'change_topic_debug_modal',
+            label: sections[topicIndex].id
+        });
+    }, [onAnalyticsEvent]);
 
     // Preload images
     useEffect(() => {
@@ -54,26 +53,26 @@ const DebugModal = ({isOpen, onClose = () => {}}) => {
             setSelectedTopicIndex(selectedTopicIndex + 1);
             logTopicChange(selectedTopicIndex + 1);
         }
-    }, [selectedTopicIndex, setSelectedTopicIndex]);
+    }, [selectedTopicIndex, setSelectedTopicIndex, logTopicChange]);
 
     const handlePrevious = useCallback(() => {
         if (selectedTopicIndex > 0) {
             setSelectedTopicIndex(selectedTopicIndex - 1);
             logTopicChange(selectedTopicIndex - 1);
         }
-    }, [selectedTopicIndex, setSelectedTopicIndex]);
+    }, [selectedTopicIndex, setSelectedTopicIndex, logTopicChange]);
 
     const handleTopicSelect = useCallback(index => {
         setSelectedTopicIndex(index);
         logTopicChange(index);
-    }, [setSelectedTopicIndex]);
+    }, [setSelectedTopicIndex, logTopicChange]);
 
     const handleClose = useCallback(() => {
-        GA4.event({
+        onAnalyticsEvent({
             category: 'close_debug_modal'
         });
         onClose();
-    }, [onClose]);
+    }, [onClose, onAnalyticsEvent]);
 
     const handleKeyDownSlides = useCallback(e => {
         if ([KEY.ARROW_LEFT, KEY.ARROW_UP, KEY.ARROW_RIGHT, KEY.ARROW_DOWN].includes(e.key)) {
@@ -96,7 +95,7 @@ const DebugModal = ({isOpen, onClose = () => {}}) => {
                 return nextIndex;
             });
         }
-    }, []);
+    }, [logTopicChange]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -107,7 +106,7 @@ const DebugModal = ({isOpen, onClose = () => {}}) => {
 
     useEffect(() => {
         if (isOpen) {
-            GA4.event({
+            onAnalyticsEvent({
                 category: 'open_debug_modal',
                 label: sections[selectedTopicIndex].id
             });
@@ -221,6 +220,7 @@ const DebugModal = ({isOpen, onClose = () => {}}) => {
 
 DebugModal.propTypes = {
     isOpen: PropTypes.bool,
+    onAnalyticsEvent: PropTypes.func.isRequired,
     onClose: PropTypes.func
 };
 

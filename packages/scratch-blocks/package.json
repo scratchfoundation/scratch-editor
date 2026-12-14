@@ -1,6 +1,6 @@
 {
   "name": "@scratch/scratch-blocks",
-  "version": "15.3.0",
+  "version": "16.0.1",
   "description": "Scratch Blocks is a library for building creative computing interfaces.",
   "homepage": "https://github.com/scratchfoundation/scratch-blocks#readme",
   "repository": {
@@ -18,6 +18,14 @@
   },
   "main": "./dist/main.mjs",
   "types": "./dist/types/src/index.d.ts",
+  "files": [
+    "dist",
+    "media",
+    "msg",
+    "src",
+    "LICENSE",
+    "TRADEMARK"
+  ],
   "scripts": {
     "build": "webpack --mode production",
     "format": "prettier --write . && eslint --fix",
@@ -33,19 +41,19 @@
     "watch": "webpack --mode development --watch"
   },
   "dependencies": {
-    "@blockly/continuous-toolbox": "^13.5.1",
-    "@blockly/field-bitmap": "^13.5.1",
-    "@blockly/field-colour-hsv-sliders": "^13.5.1",
-    "blockly": "^13.5.1"
+    "@blockly/continuous-toolbox": "13.5.1",
+    "@blockly/field-bitmap": "13.5.1",
+    "@blockly/field-colour-hsv-sliders": "13.5.1",
+    "blockly": "13.5.1"
   },
   "devDependencies": {
     "@vitest/browser": "4.1.12",
     "@vitest/browser-playwright": "4.1.12",
     "eslint": "9.39.5",
     "eslint-config-scratch": "14.1.97",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "prettier": "3.9.10",
-    "scratch-l10n": "6.2.13",
+    "scratch-l10n": "6.2.22",
     "source-map-loader": "5.0.0",
     "ts-loader": "9.6.2",
     "typescript": "5.9.3",

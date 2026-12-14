@@ -7,7 +7,7 @@ import intlShape from '../lib/intlShape.js';
 import decksLibraryContent from '../lib/libraries/decks/index.jsx';
 import tutorialTags from '../lib/libraries/tutorial-tags';
 
-import analytics from '../lib/analytics';
+import {selectAnalyticsEventHandler} from '../lib/analytics';
 import {PLATFORM} from '../lib/platform.js';
 
 import LibraryComponent from '../components/library/library.jsx';
@@ -38,7 +38,7 @@ class TipsLibrary extends React.PureComponent {
         ]);
     }
     handleItemSelect (item) {
-        analytics.event({
+        this.props.onAnalyticsEvent({
             category: 'library',
             action: 'Select How-to',
             label: item.id
@@ -125,6 +125,7 @@ TipsLibrary.propTypes = {
     onTutorialSelect: PropTypes.func,
     intl: intlShape.isRequired,
     onActivateDeck: PropTypes.func.isRequired,
+    onAnalyticsEvent: PropTypes.func.isRequired,
     onRequestClose: PropTypes.func,
     projectId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     platform: PropTypes.oneOf(Object.keys(PLATFORM)),
@@ -135,7 +136,8 @@ TipsLibrary.propTypes = {
 const mapStateToProps = state => ({
     visible: state.scratchGui.modals.tipsLibrary,
     projectId: state.scratchGui.projectState.projectId,
-    platform: state.scratchGui.platform.platform
+    platform: state.scratchGui.platform.platform,
+    onAnalyticsEvent: selectAnalyticsEventHandler(state)
 });
 
 const mapDispatchToProps = dispatch => ({
