@@ -80,7 +80,7 @@
     "uuid": "8.3.2"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "7.29.19",
     "@babel/preset-env": "7.29.17",
     "@scratch/scratch-blocks": "16.0.1",
     "adm-zip": "0.4.11",
