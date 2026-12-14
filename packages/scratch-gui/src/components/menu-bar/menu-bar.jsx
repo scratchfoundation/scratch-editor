@@ -523,11 +523,7 @@ class MenuBar extends React.Component {
                                     className={classNames(className, styles.hoverable, styles.menuBarItem)}
                                     onClick={this.getSaveToComputerHandler(downloadProjectCallback)}
                                 >
-                                    <FormattedMessage
-                                        defaultMessage="Save to your computer"
-                                        description="Menu bar item for downloading a project to your computer" // eslint-disable-line @stylistic/max-len
-                                        id="gui.menuBar.downloadToComputer"
-                                    />
+                                    <FormattedMessage {...sharedMessages.downloadToComputer} />
                                 </button>
                             )}</SB3Downloader>
                         )}
