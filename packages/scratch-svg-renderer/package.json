@@ -68,7 +68,7 @@
   "devDependencies": {
     "@babel/core": "7.29.19",
     "@babel/preset-env": "7.29.17",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "babel-loader": "9.2.1",
     "canvas": "3.2.5",
     "copy-webpack-plugin": "6.4.1",
