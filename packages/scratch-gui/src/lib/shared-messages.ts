@@ -30,6 +30,11 @@ const reactIntlMessages = defineMessages({
         id: 'gui.sharedMessages.loadFromComputerTitle',
         defaultMessage: 'Load from your computer',
         description: 'Title for uploading a project from your computer'
+    },
+    downloadToComputer: {
+        id: 'gui.menuBar.downloadToComputer',
+        defaultMessage: 'Save to your computer',
+        description: 'Menu bar item for downloading a project to your computer'
     }
 });
 
