@@ -19,6 +19,7 @@ import {BLOCKS_DEFAULT_SCALE, STAGE_DISPLAY_SIZES} from '../lib/layout-constants
 import DropAreaHOC from '../lib/drop-area-hoc.jsx';
 import DragConstants from '../lib/drag-constants';
 import defineDynamicBlock from '../lib/define-dynamic-block';
+import splitWedo2Category from '../lib/split-wedo2-category';
 import {DEFAULT_MODE, getColorsForMode, colorModeMap} from '../lib/settings/color-mode';
 import {CAT_BLOCKS_THEME} from '../lib/settings/theme';
 import {
@@ -425,9 +426,15 @@ class Blocks extends React.Component {
             const stageCostumes = stage.getCostumes();
             const targetCostumes = target.getCostumes();
             const targetSounds = target.getSounds();
-            const dynamicBlocksXML = injectExtensionCategoryMode(
-                this.props.vm.runtime.getBlocksXML(target),
-                this.props.colorMode
+            const dynamicBlocksXML = splitWedo2Category(
+                injectExtensionCategoryMode(
+                    this.props.vm.runtime.getBlocksXML(target),
+                    this.props.colorMode
+                ),
+                {
+                    motor: this.ScratchBlocks.ScratchMsgs.translate('WEDO2_CATEGORY_MOTOR', 'Motor'),
+                    sensors: this.ScratchBlocks.ScratchMsgs.translate('WEDO2_CATEGORY_SENSORS', 'Sensors')
+                }
             );
             return makeToolboxXML(false, target.isStage, target.id, dynamicBlocksXML,
                 targetCostumes[targetCostumes.length - 1].name,
