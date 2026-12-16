@@ -434,8 +434,9 @@ class Blocks {
         case 'comment_create':
             if (this.runtime.getEditingTarget()) {
                 const currTarget = this.runtime.getEditingTarget();
-                currTarget.createComment(e.commentId, e.blockId, '',
-                    e.json.x, e.json.y, e.json.width, e.json.height, false);
+                const {text = '', collapsed = false} = e.json;
+                currTarget.createComment(e.commentId, e.blockId, text,
+                    e.json.x, e.json.y, e.json.width, e.json.height, collapsed);
 
                 if (currTarget.comments[e.commentId].x === null &&
                     currTarget.comments[e.commentId].y === null) {
