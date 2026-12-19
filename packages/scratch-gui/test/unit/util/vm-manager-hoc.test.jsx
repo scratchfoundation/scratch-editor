@@ -11,6 +11,7 @@ import VM from '@scratch/scratch-vm';
 import {LoadingState} from '../../../src/reducers/project-state';
 
 import vmManagerHOC from '../../../src/lib/vm-manager-hoc.jsx';
+import WebBluetoothLinkSocket from '../../../src/lib/web-bluetooth-link-socket';
 
 describe('VMManagerHOC', () => {
     const mockStore = configureStore();
@@ -54,6 +55,37 @@ describe('VMManagerHOC', () => {
 
         // But vm should not be started automatically
         expect(vm.start).not.toHaveBeenCalled();
+    });
+    test('connects to robots through Web Bluetooth when the browser supports it', () => {
+        navigator.bluetooth = {};
+        vm.configureScratchLinkSocketFactory = jest.fn();
+        const WrappedComponent = vmManagerHOC(() => (<div />));
+        render(
+            <WrappedComponent
+                isPlayerOnly
+                isStarted={false}
+                store={store}
+                vm={vm}
+            />
+        );
+        expect(vm.configureScratchLinkSocketFactory).toHaveBeenCalledTimes(1);
+        const factory = vm.configureScratchLinkSocketFactory.mock.calls[0][0];
+        expect(factory('BLE')).toBeInstanceOf(WebBluetoothLinkSocket);
+        expect(() => factory('BT')).toThrow('BT');
+        delete navigator.bluetooth;
+    });
+    test('keeps the Scratch Link connection when the browser has no Web Bluetooth', () => {
+        vm.configureScratchLinkSocketFactory = jest.fn();
+        const WrappedComponent = vmManagerHOC(() => (<div />));
+        render(
+            <WrappedComponent
+                isPlayerOnly
+                isStarted={false}
+                store={store}
+                vm={vm}
+            />
+        );
+        expect(vm.configureScratchLinkSocketFactory).not.toHaveBeenCalled();
     });
     test('when it mounts in editor mode, the vm is initialized and started', () => {
         const Component = () => (<div />);

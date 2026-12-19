@@ -7,6 +7,7 @@ import VM from '@scratch/scratch-vm';
 import AudioEngine from 'scratch-audio';
 
 import {setProjectUnchanged} from '../reducers/project-changed';
+import WebBluetoothLinkSocket from './web-bluetooth-link-socket';
 import {
     LoadingStates,
     getIsLoadingWithId,
@@ -34,6 +35,16 @@ const vmManagerHOC = function (WrappedComponent) {
                 this.props.vm.setCompatibilityMode(true);
                 this.props.vm.initialized = true;
                 this.props.vm.setLocale(this.props.locale, this.props.messages);
+                // Connect to the WeDo 2.0 robot through the browser where it can, so no Scratch Link app is needed.
+                // Browsers without Web Bluetooth keep the VM's default Scratch Link connection.
+                if (WebBluetoothLinkSocket.isAvailable()) {
+                    this.props.vm.configureScratchLinkSocketFactory(type => {
+                        if (type !== 'BLE') {
+                            throw new Error(`Web Bluetooth cannot open a Scratch Link socket of type ${type}`);
+                        }
+                        return new WebBluetoothLinkSocket();
+                    });
+                }
             }
             if (!this.props.isPlayerOnly && !this.props.isStarted) {
                 this.props.vm.start();
