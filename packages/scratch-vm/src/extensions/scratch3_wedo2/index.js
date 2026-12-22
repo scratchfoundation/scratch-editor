@@ -2,6 +2,7 @@ const ArgumentType = require('../../extension-support/argument-type');
 const BlockType = require('../../extension-support/block-type');
 const Cast = require('../../util/cast');
 const formatMessage = require('format-message');
+const WeDo2Icons = require('./icons');
 const color = require('../../util/color');
 const BLE = require('../../io/ble');
 const Base64Util = require('../../util/base64-util');
@@ -927,16 +928,22 @@ class Scratch3WeDo2Blocks {
             name: 'WeDo 2.0',
             blockIconURI: iconURI,
             showStatusButton: true,
+            // The blocks show icons instead of words (see ./icons.js), so their text needs no translation.
             blocks: [
                 {
                     opcode: 'motorOnFor',
-                    text: formatMessage({
-                        id: 'wedo2.motorOnFor',
-                        default: 'turn [MOTOR_ID] on for [DURATION] seconds',
-                        description: 'turn a motor on for some time'
-                    }),
+                    text: '[ON] [MOTOR_ID] [TIMER] [DURATION]',
+                    blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
+                        ON: {
+                            type: ArgumentType.IMAGE,
+                            dataURI: WeDo2Icons.ON
+                        },
+                        TIMER: {
+                            type: ArgumentType.IMAGE,
+                            dataURI: WeDo2Icons.TIMER
+                        },
                         MOTOR_ID: {
                             type: ArgumentType.STRING,
                             menu: 'MOTOR_ID',
@@ -950,13 +957,14 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'motorOn',
-                    text: formatMessage({
-                        id: 'wedo2.motorOn',
-                        default: 'turn [MOTOR_ID] on',
-                        description: 'turn a motor on indefinitely'
-                    }),
+                    text: '[ON] [MOTOR_ID]',
+                    blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
+                        ON: {
+                            type: ArgumentType.IMAGE,
+                            dataURI: WeDo2Icons.ON
+                        },
                         MOTOR_ID: {
                             type: ArgumentType.STRING,
                             menu: 'MOTOR_ID',
@@ -966,13 +974,14 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'motorOff',
-                    text: formatMessage({
-                        id: 'wedo2.motorOff',
-                        default: 'turn [MOTOR_ID] off',
-                        description: 'turn a motor off'
-                    }),
+                    text: '[OFF] [MOTOR_ID]',
+                    blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
+                        OFF: {
+                            type: ArgumentType.IMAGE,
+                            dataURI: WeDo2Icons.OFF
+                        },
                         MOTOR_ID: {
                             type: ArgumentType.STRING,
                             menu: 'MOTOR_ID',
@@ -982,13 +991,14 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'startMotorPower',
-                    text: formatMessage({
-                        id: 'wedo2.startMotorPower',
-                        default: 'set [MOTOR_ID] power to [POWER]',
-                        description: 'set the motor\'s power and turn it on'
-                    }),
+                    text: '[POWER_ICON] [MOTOR_ID] [POWER]',
+                    blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
+                        POWER_ICON: {
+                            type: ArgumentType.IMAGE,
+                            dataURI: WeDo2Icons.POWER
+                        },
                         MOTOR_ID: {
                             type: ArgumentType.STRING,
                             menu: 'MOTOR_ID',
@@ -1002,13 +1012,14 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'setMotorDirection',
-                    text: formatMessage({
-                        id: 'wedo2.setMotorDirection',
-                        default: 'set [MOTOR_ID] direction to [MOTOR_DIRECTION]',
-                        description: 'set the motor\'s turn direction'
-                    }),
+                    text: '[DIRECTION] [MOTOR_ID] [MOTOR_DIRECTION]',
+                    blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
+                        DIRECTION: {
+                            type: ArgumentType.IMAGE,
+                            dataURI: WeDo2Icons.DIRECTION
+                        },
                         MOTOR_ID: {
                             type: ArgumentType.STRING,
                             menu: 'MOTOR_ID',
@@ -1023,11 +1034,8 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'setLightHue',
-                    text: formatMessage({
-                        id: 'wedo2.setLightHue',
-                        default: 'set light color to [HUE]',
-                        description: 'set the LED color'
-                    }),
+                    text: '[HUE]',
+                    blockIconURI: WeDo2Icons.LIGHT,
                     blockType: BlockType.COMMAND,
                     arguments: {
                         HUE: {
@@ -1038,13 +1046,14 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'playNoteFor',
-                    text: formatMessage({
-                        id: 'wedo2.playNoteFor',
-                        default: 'play note [NOTE] for [DURATION] seconds',
-                        description: 'play a certain note for some time'
-                    }),
+                    text: '[NOTE] [TIMER] [DURATION]',
+                    blockIconURI: WeDo2Icons.SOUND,
                     blockType: BlockType.COMMAND,
                     arguments: {
+                        TIMER: {
+                            type: ArgumentType.IMAGE,
+                            dataURI: WeDo2Icons.TIMER
+                        },
                         NOTE: {
                             type: ArgumentType.NUMBER, // TODO: ArgumentType.MIDI_NOTE?
                             defaultValue: 60
@@ -1058,11 +1067,8 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'whenDistance',
-                    text: formatMessage({
-                        id: 'wedo2.whenDistance',
-                        default: 'when distance [OP] [REFERENCE]',
-                        description: 'check for when distance is < or > than reference'
-                    }),
+                    text: '[OP] [REFERENCE]',
+                    blockIconURI: WeDo2Icons.DISTANCE,
                     blockType: BlockType.HAT,
                     arguments: {
                         OP: {
@@ -1078,11 +1084,8 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'whenTilted',
-                    text: formatMessage({
-                        id: 'wedo2.whenTilted',
-                        default: 'when tilted [TILT_DIRECTION_ANY]',
-                        description: 'check when tilted in a certain direction'
-                    }),
+                    text: '[TILT_DIRECTION_ANY]',
+                    blockIconURI: WeDo2Icons.TILT,
                     func: 'isTilted',
                     blockType: BlockType.HAT,
                     arguments: {
@@ -1095,20 +1098,20 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'getDistance',
-                    text: formatMessage({
-                        id: 'wedo2.getDistance',
-                        default: 'distance',
-                        description: 'the value returned by the distance sensor'
-                    }),
-                    blockType: BlockType.REPORTER
+                    text: '[MEASURE]',
+                    blockIconURI: WeDo2Icons.DISTANCE,
+                    blockType: BlockType.REPORTER,
+                    arguments: {
+                        MEASURE: {
+                            type: ArgumentType.IMAGE,
+                            dataURI: WeDo2Icons.MEASURE
+                        }
+                    }
                 },
                 {
                     opcode: 'isTilted',
-                    text: formatMessage({
-                        id: 'wedo2.isTilted',
-                        default: 'tilted [TILT_DIRECTION_ANY]?',
-                        description: 'whether the tilt sensor is tilted'
-                    }),
+                    text: '[TILT_DIRECTION_ANY]?',
+                    blockIconURI: WeDo2Icons.TILT,
                     blockType: BlockType.BOOLEAN,
                     arguments: {
                         TILT_DIRECTION_ANY: {
@@ -1120,13 +1123,14 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'getTiltAngle',
-                    text: formatMessage({
-                        id: 'wedo2.getTiltAngle',
-                        default: 'tilt angle [TILT_DIRECTION]',
-                        description: 'the angle returned by the tilt sensor'
-                    }),
+                    text: '[ANGLE] [TILT_DIRECTION]',
+                    blockIconURI: WeDo2Icons.TILT,
                     blockType: BlockType.REPORTER,
                     arguments: {
+                        ANGLE: {
+                            type: ArgumentType.IMAGE,
+                            dataURI: WeDo2Icons.ANGLE
+                        },
                         TILT_DIRECTION: {
                             type: ArgumentType.STRING,
                             menu: 'TILT_DIRECTION',
