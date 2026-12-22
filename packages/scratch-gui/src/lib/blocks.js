@@ -1,3 +1,5 @@
+import defineIconBlocks from './icon-blocks';
+
 /**
  * Connect scratch blocks with the vm
  * @param {VirtualMachine} vm - The scratch vm
@@ -326,6 +328,8 @@ export default function (vm) {
     ScratchBlocks.utils.is3dSupported = function () {
         return true;
     };
+
+    defineIconBlocks(ScratchBlocks);
 
     return ScratchBlocks;
 }
