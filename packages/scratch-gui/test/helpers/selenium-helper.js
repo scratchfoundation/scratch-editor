@@ -195,6 +195,11 @@ class SeleniumHelper {
         // This is especially important on Windows, where Selenium directs JS console messages to stdout
         args.push('--autoplay-policy=no-user-gesture-required');
 
+        // Use the same software rendering everywhere, GPU or not: the software compositor for the page,
+        // and SwiftShader for the stage's WebGL, which Chrome no longer falls back to on its own
+        args.push('--disable-gpu');
+        args.push('--enable-unsafe-swiftshader');
+
         chromeCapabilities.set('chromeOptions', {args});
         chromeCapabilities.setLoggingPrefs({
             performance: 'ALL'
@@ -469,7 +474,7 @@ class SeleniumHelper {
             throw new Error(`Failed to send key "${key}": ${error.message}`);
         }
     };
-    
+
     /**
      * Sends multiple keyboard keys in sequence.
      * @param {string[]} keys - Array of keys to send.
