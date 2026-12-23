@@ -1,0 +1,31 @@
+@import "../../css/colors.css";
+@import "../../css/units.css";
+
+.robot-connect-button {
+    display: flex;
+    align-items: center;
+    gap: $space;
+    height: 2.25rem;
+    padding: 0 1rem;
+    border: 2px solid $ui-white;
+    border-radius: 1.125rem;
+    background-color: $ui-orange;
+    color: $ui-white;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.robot-connect-button:hover {
+    filter: brightness(1.1);
+}
+
+.connected {
+    background-color: $ui-green;
+}
+
+.icon {
+    height: 1.25rem;
+}
