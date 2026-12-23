@@ -6,6 +6,19 @@ export type ProjectId = string | number;
 
 export interface GUIConfig {
     storage: GUIStorage;
+
+    /**
+     * Called with every analytics event the GUI reports.
+     *
+     * If not provided, events are pushed to `window.dataLayer`.
+     */
+    onAnalyticsEvent?: (event: AnalyticsEvent) => void;
+}
+
+export interface AnalyticsEvent {
+    category: string;
+    action?: string;
+    label?: string;
 }
 
 export interface GUIStorage {

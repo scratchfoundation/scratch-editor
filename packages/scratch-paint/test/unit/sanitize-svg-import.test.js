@@ -13,6 +13,9 @@
  * the sandbox.
  */
 
+import fs from 'fs';
+import path from 'path';
+
 import paper from '@scratch/paper';
 import {sanitizeSvg} from '@scratch/scratch-svg-renderer';
 
@@ -142,5 +145,40 @@ describe('PaperCanvas.importSvg routes sanitized input to the sandbox', () => {
         expect(svgSentToSandbox).not.toMatch(/onerror/i);
         expect(svgSentToSandbox).not.toMatch(/onclick/i);
         expect(svgSentToSandbox).not.toMatch(/<img/i);
+    });
+
+    test('rebuilds the sandbox handoff with only plain item data', async () => {
+        const fixture = fs.readFileSync(
+            path.resolve(__dirname, '..', 'fixtures', 'paper-data-nested.svg'), 'utf8');
+
+        // Get the handoff the sandbox's frame script would really send back.
+        global.paper = paper;
+        jest.isolateModules(() => require('../../src/helper/paper-import.js'));
+        const handoff = await window.onSandboxMessage({svg: fixture});
+        delete window.onSandboxMessage;
+        delete global.paper;
+
+        // Fresh parent-side project, as in the editor.
+        paper.setup(document.createElement('canvas'));
+        const importJSON = jest.spyOn(paper.project.activeLayer, 'importJSON');
+        const setSource = jest.spyOn(paper.Raster.prototype, 'setSource');
+        sandboxSendMock.mockImplementationOnce(() => Promise.resolve(handoff));
+
+        const fakeThis = makeFakeThis();
+        const imported = new Promise(resolve => {
+            fakeThis.recalibrateSize = jest.fn(resolve);
+        });
+        PaperCanvas.prototype.importSvg.call(fakeThis, fixture, 0, 0);
+        await imported;
+
+        expect(fakeThis.props.changeFormat).not.toHaveBeenCalled();
+        expect(importJSON).toHaveBeenCalledTimes(1);
+        expect(setSource).not.toHaveBeenCalled();
+        const item = importJSON.mock.results[0].value;
+        expect(item.getItems({class: paper.Raster})).toHaveLength(0);
+        expect(item.getItems({class: paper.Path})).toHaveLength(2);
+
+        importJSON.mockRestore();
+        setSource.mockRestore();
     });
 });
