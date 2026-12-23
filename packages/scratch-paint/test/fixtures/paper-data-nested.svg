@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g data-paper-data='["Raster", "https://example.invalid/marker"]'><path d="M10 10 L90 10 L50 90 Z" fill="#ff6680"/></g><g data-paper-data='{"isPaintingLayer": false, "extra": ["Raster", "https://example.invalid/nested"]}'><path d="M10 90 L90 90 L50 10 Z" fill="#4c97ff"/></g></svg>
