@@ -8,6 +8,7 @@ import Formats from '../lib/format';
 import log from '../log/log';
 
 import {getPaperSandbox} from '../helper/paper-sandbox';
+import {sanitizePaperJSON} from '../helper/sanitize-paper-json';
 import {stripInvalidPaperData} from '../helper/strip-invalid-paper-data';
 import {performSnapshot} from '../helper/undo';
 import {undoSnapshot, clearUndoState} from '../reducers/undo';
@@ -243,7 +244,9 @@ class PaperCanvas extends React.Component {
             // activeLayer.importJSON() creates the item, adds it to the
             // layer, and returns it. This reconstructs the scene graph
             // without triggering DOM insertion of untrusted SVG content.
-            const item = paper.project.activeLayer.importJSON(paperJSON);
+            // Each item's `data` comes from the SVG, so keep only the plain
+            // values the editor uses.
+            const item = paper.project.activeLayer.importJSON(sanitizePaperJSON(paperJSON));
             if (!item) {
                 log.info(svg);
                 throw new Error('importJSON returned null');
