@@ -76,10 +76,10 @@
     "prop-types": "15.8.1"
   },
   "devDependencies": {
-    "@babel/cli": "7.29.17",
-    "@babel/core": "7.29.19",
+    "@babel/cli": "7.29.20",
+    "@babel/core": "7.29.21",
     "@babel/node": "7.29.17",
-    "@babel/preset-env": "7.29.17",
+    "@babel/preset-env": "7.29.20",
     "@babel/preset-react": "7.29.17",
     "@testing-library/react": "14.3.1",
     "autoprefixer": "9.8.8",
