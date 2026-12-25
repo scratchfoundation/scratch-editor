@@ -24,6 +24,7 @@ const StageComponent = props => {
         colorInfo,
         micIndicator,
         question,
+        stageMaxWidth,
         stageSize,
         useEditorDragStyle,
         onDeactivateColorPicker,
@@ -32,7 +33,7 @@ const StageComponent = props => {
         ...boxProps
     } = props;
 
-    const stageDimensions = getStageDimensions(stageSize, isFullScreen);
+    const stageDimensions = getStageDimensions(stageSize, isFullScreen, stageMaxWidth);
 
     return (
         <React.Fragment>
@@ -145,6 +146,7 @@ StageComponent.propTypes = {
     onDoubleClick: PropTypes.func,
     onQuestionAnswered: PropTypes.func,
     question: PropTypes.string,
+    stageMaxWidth: PropTypes.number,
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     useEditorDragStyle: PropTypes.bool
 };

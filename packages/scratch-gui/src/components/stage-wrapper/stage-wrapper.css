@@ -11,6 +11,11 @@
     user-select: none;
 }
 
+.stage-canvas-wrapper.fit-to-container {
+    /* The stage uses content-box sizing. Reserve room for its two borders. */
+    margin-inline-end: calc(2 * $stage-standard-border-width);
+}
+
 .stage-wrapper.full-screen {
     position: fixed;
     top: $stage-menu-height;
