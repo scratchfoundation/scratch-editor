@@ -741,6 +741,63 @@ test('comment_create event updates comment with null position', t => {
     t.end();
 });
 
+test('block_comment_create event sets text and minimized state from its JSON', t => {
+    const vm = new VirtualMachine();
+    const spr = new Sprite(null, vm.runtime);
+    const target = spr.createClone();
+    target.blocks.createBlock({
+        id: 'a block',
+        opcode: 'motion_movesteps',
+        inputs: {},
+        fields: {},
+        next: null,
+        topLevel: true,
+        parent: null,
+        shadow: false,
+        x: 0,
+        y: 0
+    });
+    vm.runtime.targets = [target];
+    vm.editingTarget = target;
+    vm.runtime.setEditingTarget(target);
+
+    vm.blockListener({
+        type: 'block_comment_create',
+        blockId: 'a block',
+        commentId: 'a comment',
+        json: {x: 10, y: 20, width: 200, height: 100, text: 'pasted text', collapsed: true}
+    });
+
+    const comment = target.comments['a comment'];
+    t.equal(comment.text, 'pasted text');
+    t.equal(comment.minimized, true);
+    t.equal(comment.blockId, 'a block');
+    t.equal(target.blocks.getBlock('a block').comment, 'a comment');
+
+    t.end();
+});
+
+test('comment_create event without text or collapsed state creates an empty, expanded comment', t => {
+    const vm = new VirtualMachine();
+    const spr = new Sprite(null, vm.runtime);
+    const target = spr.createClone();
+    vm.runtime.targets = [target];
+    vm.editingTarget = target;
+    vm.runtime.setEditingTarget(target);
+
+    vm.blockListener({
+        type: 'comment_create',
+        commentId: 'a comment',
+        json: {x: 10, y: 20, width: 200, height: 100}
+    });
+
+    const comment = target.comments['a comment'];
+    t.equal(comment.text, '');
+    t.equal(comment.minimized, false);
+
+    t.end();
+});
+
 test('shareBlocksToTarget shares global variables without any name changes', t => {
     const vm = new VirtualMachine();
     const runtime = vm.runtime;
