@@ -231,7 +231,7 @@
     "stream-browserify": "3.0.0",
     "style-loader": "4.0.0",
     "ts-jest": "29.4.15",
-    "ts-loader": "9.6.2",
+    "ts-loader": "10.0.0",
     "url-loader": "4.1.1",
     "web-audio-test-api": "0.5.2",
     "webpack": "5.114.2",
