@@ -56,7 +56,7 @@
     "scratch-l10n": "6.2.22",
     "source-map-loader": "5.0.0",
     "ts-loader": "9.6.2",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "vitest": "4.1.12",
     "webpack": "5.114.2",
     "webpack-cli": "6.0.1",
