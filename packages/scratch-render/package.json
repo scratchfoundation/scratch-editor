@@ -64,7 +64,7 @@
     "@babel/preset-env": "7.29.20",
     "@scratch/scratch-storage": "16.1.0",
     "@scratch/scratch-vm": "16.1.0",
-    "babel-loader": "9.2.1",
+    "babel-loader": "10.1.1",
     "copy-webpack-plugin": "6.4.1",
     "docdash": "0.4.0",
     "eslint": "9.39.5",
