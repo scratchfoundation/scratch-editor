@@ -37,10 +37,12 @@ class ScratchBlockPaster extends Blockly.clipboard.BlockPaster {
     // Deserialization of blocks suppresses events, so even though this gets
     // fired for blocks with comments, the VM will never receive it, causing its
     // state to get out of sync. Manually fire it here (after suppression has
-    // been turned off) if needed.
-    const commentIcon = block?.getIcon(Blockly.icons.IconType.COMMENT)
-    if (commentIcon) {
-      ;(commentIcon as ScratchCommentIcon).fireCreateEvent()
+    // been turned off) for every comment in the pasted stack.
+    for (const pastedBlock of block?.getDescendants(false) ?? []) {
+      const commentIcon = pastedBlock.getIcon(Blockly.icons.IconType.COMMENT)
+      if (commentIcon) {
+        ;(commentIcon as ScratchCommentIcon).fireCreateEvent()
+      }
     }
 
     return block

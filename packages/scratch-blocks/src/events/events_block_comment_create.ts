@@ -12,6 +12,8 @@ class BlockCommentCreate extends BlockCommentBase {
     y: number
     width: number
     height: number
+    text: string
+    collapsed: boolean
   }
 
   constructor(opt_blockComment?: ScratchCommentBubble) {
@@ -27,6 +29,8 @@ class BlockCommentCreate extends BlockCommentBase {
       y: location.y,
       width: size.width,
       height: size.height,
+      text: opt_blockComment.getText(),
+      collapsed: opt_blockComment.isCollapsed(),
     }
     // Disable undo because Blockly already tracks comment creation for
     // undo purposes; this event exists solely to keep the Scratch VM apprised
@@ -52,6 +56,8 @@ class BlockCommentCreate extends BlockCommentBase {
       y: json.y,
       width: json.width,
       height: json.height,
+      text: json.text,
+      collapsed: json.collapsed,
     }
 
     return newEvent
@@ -63,6 +69,8 @@ interface BlockCommentCreateJson extends BlockCommentBaseJson {
   y: number
   width: number
   height: number
+  text: string
+  collapsed: boolean
 }
 
 Blockly.registry.register(Blockly.registry.Type.EVENT, 'block_comment_create', BlockCommentCreate)
