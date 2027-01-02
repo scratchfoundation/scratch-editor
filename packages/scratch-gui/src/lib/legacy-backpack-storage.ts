@@ -30,12 +30,7 @@ export interface LegacyBackpackStorageConfig {
     readAuth(session: BackpackSession | null | undefined): Promise<LegacyBackpackAuth>
 }
 
-export interface LegacyBackpackAuth {
-    /**
-     * The username of the user. This is part of the request URL so it's mandatory
-     */
-    username: string,
-
+interface LegacyBackpackAuthBase {
     /**
      * The authentication type - only these two are supported by this backpack service.
      */
@@ -46,6 +41,42 @@ export interface LegacyBackpackAuth {
      */
     authToken: string
 }
+
+/**
+ * A user whose backpack is keyed by username: CGP users and users of the NGP global tenant.
+ */
+export interface LegacyBackpackUsernameAuth extends LegacyBackpackAuthBase {
+    /**
+     * The username of the user. This is part of the request URL so it's mandatory
+     */
+    username: string
+}
+
+/**
+ * A user whose backpack is keyed by user id: users of NGP tenants other than the global one
+ * (e.g. schools), who may not have a username.
+ */
+export interface LegacyBackpackUserIdAuth extends LegacyBackpackAuthBase {
+    /**
+     * The id of the user (the `sub` claim of their JWT). This is part of the request URL.
+     */
+    userId: string,
+
+    /**
+     * Only JWTs carry a user id.
+     */
+    authType: 'jwt'
+}
+
+export type LegacyBackpackAuth = LegacyBackpackUsernameAuth | LegacyBackpackUserIdAuth;
+
+/**
+ * The part of the request URL that identifies whose backpack it is.
+ * @param {LegacyBackpackAuth} auth The authentication of the current user
+ * @returns {string} The user id, or the username for users keyed by username
+ */
+const backpackOwner = (auth: LegacyBackpackAuth): string =>
+    ('userId' in auth ? auth.userId : auth.username);
 
 export class LegacyBackpackStorage implements GUIBackpackStorage {
     private host?: string;
@@ -62,6 +93,7 @@ export class LegacyBackpackStorage implements GUIBackpackStorage {
      * This is only used by the non-standalone version of the editor, where the session
      * is taken directly from scratch-www's Redux store. In all other cases this will be
      * missing.
+     * @param {BackpackSession | null | undefined} session The scratch-www session, passed to `readAuth`.
      */
     setSession (session: BackpackSession | null | undefined): void {
         this.session = session;
@@ -93,7 +125,7 @@ export class LegacyBackpackStorage implements GUIBackpackStorage {
         return new Promise((resolve, reject) => {
             xhr({
                 method: 'GET',
-                uri: `${host}/${auth.username}?limit=${request.limit}&offset=${request.offset}`,
+                uri: `${host}/${backpackOwner(auth)}?limit=${request.limit}&offset=${request.offset}`,
                 headers: auth.authType === 'x-token' ?
                     {'x-token': auth.authToken} :
                     {Authorization: `Bearer ${auth.authToken}`},
@@ -122,7 +154,7 @@ export class LegacyBackpackStorage implements GUIBackpackStorage {
         ]).then(([body, thumbnail]) => new Promise<BackpackItem>((resolve, reject) => {
             xhr({
                 method: 'POST',
-                uri: `${host}/${auth.username}`,
+                uri: `${host}/${backpackOwner(auth)}`,
                 headers: auth.authType === 'x-token' ?
                     {'x-token': auth.authToken} :
                     {Authorization: `Bearer ${auth.authToken}`},
@@ -154,7 +186,7 @@ export class LegacyBackpackStorage implements GUIBackpackStorage {
         return new Promise((resolve, reject) => {
             xhr({
                 method: 'DELETE',
-                uri: `${host}/${auth.username}/${id}`,
+                uri: `${host}/${backpackOwner(auth)}/${id}`,
                 headers: auth.authType === 'x-token' ?
                     {'x-token': auth.authToken} :
                     {Authorization: `Bearer ${auth.authToken}`}
