@@ -183,11 +183,11 @@
     "xhr": "2.6.0"
   },
   "devDependencies": {
-    "@babel/cli": "7.29.20",
-    "@babel/core": "7.29.21",
-    "@babel/preset-env": "7.29.20",
-    "@babel/preset-react": "7.29.17",
-    "@babel/preset-typescript": "7.29.17",
+    "@babel/cli": "8.1.8",
+    "@babel/core": "8.1.9",
+    "@babel/preset-env": "8.1.5",
+    "@babel/preset-react": "8.1.5",
+    "@babel/preset-typescript": "8.1.8",
     "@playwright/test": "1.66.1",
     "@reduxjs/toolkit": "2.17.0",
     "@testing-library/jest-dom": "5.17.0",
