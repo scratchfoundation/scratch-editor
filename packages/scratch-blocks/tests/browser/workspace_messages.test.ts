@@ -4,6 +4,7 @@
  */
 import * as Blockly from 'blockly/core'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 import * as ScratchBlocks from '../../src/index'
 
 // Blockly core UI that scratch-blocks shows reads some messages that only scratch-blocks can provide. A missing
@@ -64,4 +65,15 @@ describe('workspace UI messages', () => {
     block.showContextMenu(new PointerEvent('pointerdown'))
     expect(menuItemTexts()).toContain(`${ScratchBlocks.ScratchMsgs.locales.de.DUPLICATE} `)
   })
+})
+
+it('accepts typing immediately after Add Comment from the block menu', async () => {
+  const block = workspace.newBlock('motion_movesteps')
+  block.initSvg()
+  block.render()
+  await userEvent.click(block.getSvgRoot(), { button: 'right' })
+  await page.getByText('Add Comment').click()
+  await expect.element(page.getByRole('textbox')).toBeVisible()
+  await userEvent.keyboard('hello world')
+  expect(document.activeElement).toHaveValue('hello world')
 })

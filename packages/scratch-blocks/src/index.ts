@@ -52,6 +52,7 @@ import { registerScratchBlockPaster } from './scratch_block_paster'
 import * as scratchBlocksUtils from './scratch_blocks_utils'
 import './scratch_c_block_wrap'
 import './scratch_comment_icon'
+import type { ScratchCommentIcon } from './scratch_comment_icon'
 import './scratch_connection_checker'
 import { registerScratchContinuousCategory } from './scratch_continuous_category'
 import { ScratchContinuousToolbox } from './scratch_continuous_toolbox'
@@ -222,9 +223,15 @@ Blockly.ContextMenuItems.registerCommentOptions()
 // read in the default renderer. In Scratch they're shown differently, so
 // remove that restriction by dropping the isFullBlockField check.
 const blockCommentMenuItem = Blockly.ContextMenuRegistry.registry.getItem('blockComment')
-if (!blockCommentMenuItem) {
+if (!blockCommentMenuItem?.callback) {
   console.error('[index] Missing context menu item: blockComment')
 } else {
+  const toggleComment = blockCommentMenuItem.callback
+  blockCommentMenuItem.callback = (scope, ...args) => {
+    toggleComment(scope, ...args)
+    const icon = scope.block?.getIcon<ScratchCommentIcon>(Blockly.icons.IconType.COMMENT)
+    icon?.getBubble()?.performAction()
+  }
   blockCommentMenuItem.preconditionFn = (scope) => {
     const block = scope.block
     if (
