@@ -365,9 +365,9 @@ test('scaleTransformEllipticalPath', t => {
     transformStrokeWidths(svgElement, window);
     comparisonFileAppend(svgString, svgElement, 'scaleTransformEllipticalPath');
 
-    const scaled = 'M 5 150 L 30 137.5 A 12.5 12.5 -50.7685 0 1 55 125 L 80 112.5 A 12.5 25 -45 0 1 105 100 ' +
+    const scaled = 'M 5 150 L 30 137.5 A 12.5 12.5 0 0 1 55 125 L 80 112.5 A 12.5 25 -45 0 1 105 100 ' +
     'L 130 87.5 A 12.5 37.5 -30 0 1 155 75 L 180 62.5 A 12.5 50 -15 0 1 205 50 L 230 37.5 L 230 62.5 L 205 75 ' +
-    'A 12.5 12.5 -50.7685 1 1 180 87.5 L 155 100 A 12.5 25 45 1 1 130 112.5 L 105 125 A 12.5 37.5 30 1 1 80 137.5 ' +
+    'A 12.5 12.5 0 1 1 180 87.5 L 155 100 A 12.5 25 45 1 1 130 112.5 L 105 125 A 12.5 37.5 30 1 1 80 137.5 ' +
     'L 55 150 A 12.5 50 15 1 1 30 162.5 L 5 175 ';
     t.equal(scaled, svgElement.getElementById('path').attributes.d.value);
     t.end();
@@ -384,9 +384,9 @@ test('invertTransformEllipticalPath', t => {
     transformStrokeWidths(svgElement, window);
     comparisonFileAppend(svgString, svgElement, 'invertTransformEllipticalPath');
 
-    const inverted = 'M 300 10 L 275 60 A 25 25 -50.7685 0 0 250 110 L 225 160 A 25 50 -45 0 0 200 210 ' +
+    const inverted = 'M 300 10 L 275 60 A 25 25 0 0 0 250 110 L 225 160 A 25 50 -45 0 0 200 210 ' +
     'L 175 260 A 25 75 -60 0 0 150 310 L 125 360 A 25 100 -75 0 0 100 410 L 75 460 L 125 460 L 150 410 ' +
-    'A 25 25 -50.7685 1 0 175 360 L 200 310 A 25 50 45 1 0 225 260 L 250 210 A 25 75 60 1 0 275 160 L 300 110 ' +
+    'A 25 25 0 1 0 175 360 L 200 310 A 25 50 45 1 0 225 260 L 250 210 A 25 75 60 1 0 275 160 L 300 110 ' +
     'A 25 100 75 1 0 325 60 L 350 10 ';
     t.equal(inverted, svgElement.getElementById('path').attributes.d.value);
     t.end();
@@ -403,10 +403,10 @@ test('rotateTransformEllipticalPath', t => {
     transformStrokeWidths(svgElement, window);
     comparisonFileAppend(svgString, svgElement, 'rotateTransformEllipticalPath');
 
-    const rotated = 'M 190.597 61.4231 L 201.8042 116.1898 A 25 25 -50.7685 0 1 213.0114 170.9566 ' +
+    const rotated = 'M 190.597 61.4231 L 201.8042 116.1898 A 25 25 0 0 1 213.0114 170.9566 ' +
     'L 224.2186 225.7234 A 25 50 60 0 1 235.4257 280.4901 L 246.6329 335.2569 A 25 75 75 0 1 257.8401 390.0237 ' +
     'L 269.0473 444.7904 A 25 100 90 0 1 280.2545 499.5572 L 291.4617 554.324 L 243.1654 541.383 ' +
-    'L 231.9582 486.6163 A 25 25 -50.7685 1 1 220.751 431.8495 L 209.5438 377.0827 ' +
+    'L 231.9582 486.6163 A 25 25 0 1 1 220.751 431.8495 L 209.5438 377.0827 ' +
     'A 25 50 -30 1 1 198.3367 322.316 L 187.1295 267.5492 A 25 75 -45 1 1 175.9223 212.7824 L 164.7151 158.0156 ' +
     'A 25 100 -60 1 1 153.5079 103.2489 L 142.3007 48.4821 ';
     t.equal(rotated, svgElement.getElementById('path').attributes.d.value);
@@ -790,6 +790,40 @@ test('blackFillsBugFix', t => {
     t.equal('none', svgElement.getElementById('Shape').attributes.fill.value);
     t.equal('5', svgElement.getElementById('Shape').attributes['stroke-width'].value);
 
+    t.end();
+});
+
+test('translateTransformCircularArcPath', t => {
+    const svgString =
+        `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="22.5" height="22.75" viewBox="0 0 22.5 22.75">` +
+            `<g transform="translate(-308.74999,-168.62499)">` +
+                `<g fill="#b7edff" stroke-width="2" stroke-miterlimit="10">` +
+                    `<path id="path" stroke="#004765" d="M313.026 190.375a2.026 2.026 0 0 1-2.026-2.026V173.15"/>` +
+                `</g>` +
+            `</g>` +
+        `</svg>`;
+    const svgElement = parser.parseFromString(svgString, 'text/xml').documentElement;
+    transformStrokeWidths(svgElement, window);
+    comparisonFileAppend(svgString, svgElement, 'translateTransformCircularArcPath');
+
+    const translated = 'M 4.276 21.75 A 2.026 2.026 0 0 1 2.25 19.724 L 2.25 4.525 ';
+    t.equal(translated, svgElement.getElementById('path').attributes.d.value);
+    t.end();
+});
+
+test('scaleTransformCircularArcPath', t => {
+    const svgString =
+        `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="100" height="100" viewBox="0 0 100 100">` +
+            `<path id="path" transform="rotate(30) scale(2)" stroke="red" stroke-width="5" ` +
+                `d="M 10 10 A 5 5 0 0 1 20 20"/>` +
+        `</svg>`;
+    const svgElement = parser.parseFromString(svgString, 'text/xml').documentElement;
+    transformStrokeWidths(svgElement, window);
+    comparisonFileAppend(svgString, svgElement, 'scaleTransformCircularArcPath');
+
+    const result = svgElement.getElementById('path').attributes.d.value;
+    t.notOk(result.includes('NaN'));
+    t.match(result, /A 10 10 0 0 1 /);
     t.end();
 });
 
